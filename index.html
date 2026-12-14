@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PON Planner" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <title>PON জয়েন্ট ও অপটিক্যাল পাওয়ার প্ল্যানার</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+    .app-card {
+      border-radius: 16px;
+      border-width: 1px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.1);
+      color: #0f172a;
+      box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.18);
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: #0b1120;
+        color: #e2e8f0;
+      }
+      .app-card {
+        background-color: rgba(15, 23, 42, 0.9);
+        border-color: rgba(148, 163, 184, 0.18);
+        color: #f1f5f9;
+        box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+      }
+      .muted-box {
+        background-color: rgba(30, 41, 59, 0.72) !important;
+        border-color: rgba(148, 163, 184, 0.18) !important;
+      }
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        background-color: rgba(30, 41, 59, 0.95) !important;
+        border-color: rgba(148, 163, 184, 0.28) !important;
+        color: #f8fafc !important;
+      }
+    }
+    .muted-box {
+      border-radius: 12px;
+      border-width: 1px;
+      background-color: rgba(248, 250, 252, 0.95);
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      border-radius: 10px;
+      border-width: 1px;
+      border-color: rgba(15, 23, 42, 0.18);
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .btn-primary {
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-secondary {
+      border-radius: 10px;
+      border-width: 1px;
+      border-color: rgba(100, 116, 139, 0.3);
+      background-color: rgba(148, 163, 184, 0.12);
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: rgba(148, 163, 184, 0.22);
+    }
+    .btn-danger {
+      border-radius: 10px;
+      border-width: 1px;
+      border-color: rgba(239, 68, 68, 0.35);
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #dc2626;
+      font-weight: 600;
+    }
+    @media (prefers-color-scheme: dark) {
+      .btn-danger {
+        color: #fca5a5;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 px-3 py-4 sm:px-6 sm:py-6">
+  <!-- লগইন গেট ওভারলে (ভিজিট করলে প্রথমে লগইন পেজ ওপেন হবে; লগইন ছাড়া ভেতরের কিছু দেখা যাবে না) -->
+  <div id="authGateOverlay" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
+    <div class="app-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/70 pb-3">
+        <div>
+          <span class="inline-block rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-600 dark:text-sky-400">
+            PON Planner
+          </span>
+          <h2 class="mt-1 text-lg sm:text-xl font-bold">লগইন পেজ</h2>
+          <p class="text-xs opacity-75 mt-0.5">লগইন না করা পর্যন্ত মূল অ্যাপ লুকানো থাকবে</p>
+        </div>
+        <button type="button" id="gateInstallAndroidAppBtn" class="btn-primary shrink-0 px-3 py-2 text-xs">
+          📱 Android অ্যাপ
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="gateEmailInput" class="block text-xs font-semibold mb-1">Email</label>
+          <input type="email" id="gateEmailInput" value="naim.acc.pahmc@gmail.com" placeholder="naim.acc.pahmc@gmail.com" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="gatePasswordInput" class="block text-xs font-semibold mb-1">Password</label>
+          <input type="password" id="gatePasswordInput" placeholder="পাসওয়ার্ড লিখুন" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="gateLoginBtn" class="btn-primary flex-1 px-4 py-2 text-xs sm:text-sm">লগইন করুন</button>
+        <button type="button" id="gateForgotPasswordBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">Forget Password</button>
+      </div>
+
+      <div id="gateForgotPasswordBox" class="muted-box hidden p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sky-700 dark:text-sky-300">পাসওয়ার্ড রিকভারি (Gmail OTP)</span>
+          <button type="button" id="closeForgotPasswordBoxBtn" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+        </div>
+        <p class="text-[11px] opacity-75">
+          প্রথমে আপনার Gmail-এ OTP পাঠান, OTP ভেরিফাই করে নতুন পাসওয়ার্ড সেট করুন।
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-[11px]">
+          <span id="gateOtpDeliveryModeText" class="font-semibold text-sky-800 dark:text-sky-200">মোড: লোকাল ডেমো OTP</span>
+          <button type="button" id="toggleGateEmailJsConfigBtn" class="font-bold underline text-sky-700 dark:text-sky-300">Gmail / EmailJS সেটআপ</button>
+        </div>
+        <div id="gateEmailJsConfigPanel" class="hidden rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 p-2.5 space-y-2 text-[11px]">
+          <div class="font-bold">EmailJS সেটিংস (আসল Gmail ইনবক্সে OTP পাঠাতে)</div>
+          <input type="text" id="emailJsPublicKeyInput" placeholder="EmailJS Public Key" class="w-full px-2 py-1 text-xs" />
+          <input type="text" id="emailJsServiceIdInput" placeholder="EmailJS Service ID (Gmail)" class="w-full px-2 py-1 text-xs" />
+          <input type="text" id="emailJsTemplateIdInput" placeholder="EmailJS Template ID ({{to_email}}, {{otp_code}})" class="w-full px-2 py-1 text-xs" />
+          <button type="button" id="saveEmailJsConfigBtn" class="btn-secondary px-2.5 py-1 text-xs">EmailJS সংরক্ষণ</button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="gateForgotSendOtpBtn" class="btn-secondary shrink-0 px-3 py-1.5 text-xs">Gmail OTP পাঠান</button>
+          <input type="text" id="gateForgotOtpInput" maxlength="6" placeholder="৬ ডিজিটের OTP" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-bold tracking-widest" />
+          <button type="button" id="gateForgotVerifyOtpBtn" class="btn-secondary shrink-0 px-3 py-1.5 text-xs">OTP যাচাই</button>
+        </div>
+        <div>
+          <label for="forgotNewPasswordInput" class="block text-xs font-semibold mb-1">নতুন Password (কমপক্ষে ৪ অক্ষর)</label>
+          <input type="text" id="forgotNewPasswordInput" placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <button type="button" id="resetForgottenPasswordBtn" class="btn-primary px-3 py-1.5 text-xs">পাসওয়ার্ড আপডেট করুন</button>
+          <span id="forgotPasswordHintText" class="text-[11px] font-semibold opacity-80"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- সরাসরি পেজের ভেতরে দৃশ্যমান লগইন পেজ সেকশন (লগইন না করা পর্যন্ত দেখা যাবে) -->
+  <section id="loginPageSection" class="mx-auto max-w-md py-6">
+    <div class="app-card p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/70 pb-3">
+        <div>
+          <span class="inline-block rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-600 dark:text-sky-400">
+            PON Planner
+          </span>
+          <h1 class="mt-1 text-lg sm:text-xl font-bold">লগইন পেজ</h1>
+          <p class="text-xs opacity-75 mt-0.5">Admin বা Writer অ্যাকাউন্ট দিয়ে লগইন করুন</p>
+        </div>
+        <button type="button" id="pageInstallAndroidAppBtn" class="btn-primary shrink-0 px-3 py-2 text-xs">
+          📱 Android অ্যাপ
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="pageLoginEmailInput" class="block text-xs font-semibold mb-1">Email</label>
+          <input type="email" id="pageLoginEmailInput" value="naim.acc.pahmc@gmail.com" placeholder="naim.acc.pahmc@gmail.com" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="pageLoginPasswordInput" class="block text-xs font-semibold mb-1">Password</label>
+          <input type="password" id="pageLoginPasswordInput" placeholder="পাসওয়ার্ড লিখুন" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="pageLoginSubmitBtn" class="btn-primary flex-1 px-4 py-2 text-xs sm:text-sm">লগইন করুন</button>
+        <button type="button" id="pageForgotPasswordBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">Forget Password</button>
+      </div>
+
+      <div id="pageForgotPasswordBox" class="muted-box hidden p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sky-700 dark:text-sky-300">পাসওয়ার্ড রিকভারি (Gmail OTP)</span>
+          <button type="button" id="pageCloseForgotBoxBtn" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+        </div>
+        <p class="text-[11px] opacity-75">
+          প্রথমে আপনার Gmail-এ OTP পাঠান, OTP ভেরিফাই করে নতুন পাসওয়ার্ড সেট করুন।
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-[11px]">
+          <span id="pageOtpDeliveryModeText" class="font-semibold text-sky-800 dark:text-sky-200">মোড: লোকাল ডেমো OTP</span>
+          <button type="button" id="togglePageEmailJsConfigBtn" class="font-bold underline text-sky-700 dark:text-sky-300">Gmail / EmailJS সেটআপ</button>
+        </div>
+        <div id="pageEmailJsConfigPanel" class="hidden rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 p-2.5 space-y-2 text-[11px]">
+          <div class="font-bold">EmailJS সেটিংস (আসল Gmail ইনবক্সে OTP পাঠাতে)</div>
+          <input type="text" id="pageEmailJsPublicKeyInput" placeholder="EmailJS Public Key" class="w-full px-2 py-1 text-xs" />
+          <input type="text" id="pageEmailJsServiceIdInput" placeholder="EmailJS Service ID (Gmail)" class="w-full px-2 py-1 text-xs" />
+          <input type="text" id="pageEmailJsTemplateIdInput" placeholder="EmailJS Template ID ({{to_email}}, {{otp_code}})" class="w-full px-2 py-1 text-xs" />
+          <button type="button" id="pageSaveEmailJsConfigBtn" class="btn-secondary px-2.5 py-1 text-xs">EmailJS সংরক্ষণ</button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="pageForgotSendOtpBtn" class="btn-secondary shrink-0 px-3 py-1.5 text-xs">Gmail OTP পাঠান</button>
+          <input type="text" id="pageForgotOtpInput" maxlength="6" placeholder="৬ ডিজিটের OTP" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-bold tracking-widest" />
+          <button type="button" id="pageForgotVerifyOtpBtn" class="btn-secondary shrink-0 px-3 py-1.5 text-xs">OTP যাচাই</button>
+        </div>
+        <div>
+          <label for="pageForgotNewPasswordInput" class="block text-xs font-semibold mb-1">নতুন Password (কমপক্ষে ৪ অক্ষর)</label>
+          <input type="text" id="pageForgotNewPasswordInput" placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <button type="button" id="pageResetPasswordBtn" class="btn-primary px-3 py-1.5 text-xs">পাসওয়ার্ড আপডেট করুন</button>
+          <span id="pageForgotHintText" class="text-[11px] font-semibold opacity-80"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- টোস্ট নোটিফিকেশন -->
+  <div id="toastBanner" class="pointer-events-none fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-xs sm:text-sm font-medium text-white shadow-xl border border-slate-700"></div>
+
+  <!-- কাস্টম পারমিশন / কনফার্মেশন মডাল -->
+  <div id="permissionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="app-card w-full max-w-md p-5">
+      <h3 id="permModalTitle" class="text-base sm:text-lg font-bold">অনুমতি নিশ্চিত করুন</h3>
+      <p id="permModalMessage" class="mt-2 text-xs sm:text-sm leading-relaxed opacity-85"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="permCancelBtn" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Cancel</button>
+        <button type="button" id="permOkBtn" class="btn-primary px-4 py-2 text-xs sm:text-sm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Writer ID তৈরি ও লগইন মডাল -->
+  <div id="writerAuthModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="app-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/70 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Writer ID তৈরি ও লগইন</h3>
+          <p class="text-xs opacity-75 mt-0.5">Email ও Password দিয়ে নতুন Writer ID বানান বা লগইন করুন</p>
+        </div>
+        <button type="button" id="closeWriterModalBtn" class="btn-secondary px-3 py-1.5 text-xs">✕ বন্ধ</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="writerEmailInput" class="block text-xs font-semibold mb-1">Writer Email</label>
+          <input type="email" id="writerEmailInput" value="amd869697@gmail.com" placeholder="writer@example.com" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="writerPasswordInput" class="block text-xs font-semibold mb-1">Password</label>
+          <input type="password" id="writerPasswordInput" placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড" class="w-full rounded-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="writerModalLoginBtn" class="btn-primary flex-1 px-4 py-2 text-xs sm:text-sm">Writer লগইন</button>
+        <button type="button" id="createWriterIdBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">Writer ID তৈরি</button>
+        <button type="button" id="logoutWriterIdBtn" class="btn-danger hidden px-3.5 py-2 text-xs sm:text-sm">Writer লগআউট</button>
+      </div>
+
+      <div class="muted-box p-3 space-y-1.5">
+        <div class="text-[11px] font-bold opacity-75">সংরক্ষিত Writer ID</div>
+        <div id="savedWritersList" class="space-y-1 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON ব্যাকআপ ও রিস্টোর মডাল -->
+  <div id="jsonBackupModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="app-card w-full max-w-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/70 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">JSON ব্যাকআপ ও রিস্টোর</h3>
+          <p class="text-xs opacity-75 mt-0.5">সম্পূর্ণ OLT, PON ও জয়েন্ট ডেটা কপি বা রিস্টোর করুন</p>
+        </div>
+        <button type="button" id="closeJsonModalBtn" class="btn-secondary px-3 py-1.5 text-xs">✕ বন্ধ</button>
+      </div>
+      <textarea id="jsonBackupTextarea" rows="10" class="w-full p-3 font-mono text-xs"></textarea>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" id="copyJsonBtn" class="btn-secondary px-4 py-2 text-xs sm:text-sm">JSON কপি</button>
+        <button type="button" id="restoreJsonBtn" class="btn-primary px-4 py-2 text-xs sm:text-sm">JSON রিস্টোর</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ১ অ্যাড মেনু মডাল -->
+  <div id="step1AddModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="app-card w-full max-w-lg p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700/70 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">+ ধাপ ১ অ্যাড মেনু</h3>
+          <p id="modalHeadOltHint" class="text-xs opacity-75 mt-0.5">বর্তমান হেড OLT-এর অধীনে নতুন PON ও VLAN যুক্ত করুন</p>
+        </div>
+        <button type="button" id="closeAddModalBtn" class="btn-secondary px-3 py-1.5 text-xs">✕ বন্ধ</button>
+      </div>
+
+      <div class="mt-4 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1">নতুন / লক্ষ্য OLT তথ্য</label>
+            <input type="text" id="newOltInput" placeholder="যেমন: OLT-01 (Main POP)" class="w-full px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">PON পোর্ট কয়টি?</label>
+            <div class="flex gap-1.5">
+              <input type="number" id="newPonCountInput" min="1" max="64" placeholder="যেমন: 4" class="w-full px-3 py-2 text-sm font-semibold" />
+              <button type="button" id="reloadModalPonListBtn" class="btn-secondary shrink-0 px-3 py-2 text-xs">↻ রিলোড</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="muted-box p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="modalPonMenuTitle" class="text-xs font-bold opacity-85">PON মেনু ও VLAN (পোর্ট সংখ্যা দিয়ে রিলোড দিন)</div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="newPonIdInput" placeholder="আলাদা PON ID (ঐচ্ছিক)" class="w-36 px-2.5 py-1 text-xs" />
+              <input type="text" id="newVlanInput" placeholder="ডিফল্ট VLAN (যেমন: VLAN-101)" class="w-40 px-2.5 py-1 text-xs" />
+            </div>
+          </div>
+          <div id="modalPonDraftRows" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
+          <div id="modalOltPonList" class="pt-1 flex flex-wrap gap-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap justify-between items-center gap-2">
+        <button type="button" id="addPonVlanDirectBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">+ আরও PON সারি যুক্ত করুন</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="cancelAddModalBtn" class="btn-secondary px-4 py-2 text-xs sm:text-sm">বাতিল</button>
+          <button type="button" id="saveAddModalBtn" class="btn-primary px-4 py-2 text-xs sm:text-sm">সংরক্ষণ করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mainAppShell" class="mx-auto max-w-6xl space-y-5 hidden">
+    <!-- হেডার -->
+    <header class="app-card p-4 sm:p-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-sky-500/10 px-3 py-1 text-xs font-bold text-sky-700 dark:text-sky-300">
+            <span>FTTH / EPON / GPON</span>
+            <span>•</span>
+            <span id="headerActivePonBadge">সক্রিয় PON: PON-01</span>
+          </div>
+          <h1 class="mt-2 text-xl sm:text-2xl font-bold tracking-tight">PON জয়েন্ট ও অপটিক্যাল পাওয়ার প্ল্যানার</h1>
+          <p class="mt-1 text-xs sm:text-sm opacity-75">OLT হেড নির্বাচন, একাধিক PON, রেশিও ও PLC স্প্লিটার পাওয়ার বাজেট হিসাব</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="installAndroidAppBtn" class="btn-primary px-3.5 py-2 text-xs sm:text-sm">
+            📱 Android অ্যাপ ইনস্টল
+          </button>
+          <div class="flex items-center gap-2 rounded-xl border border-slate-300/80 dark:border-slate-700 px-3 py-1.5 text-xs sm:text-sm">
+            <span class="font-semibold opacity-75">রোল:</span>
+            <select id="roleSelect" class="border-0 bg-transparent p-0 font-bold focus:outline-none">
+              <option value="admin">Admin</option>
+              <option value="viewer">Writer</option>
+            </select>
+          </div>
+          <button type="button" id="openWriterModalBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">
+            <span id="writerAuthBtnLabel">Writer লগইন</span>
+          </button>
+          <button type="button" id="headerLogoutBtn" class="btn-danger px-3.5 py-2 text-xs sm:text-sm">লগআউট</button>
+          <button type="button" id="copyReportBtn" data-admin-header-action="true" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">রিপোর্ট কপি করুন</button>
+          <button type="button" id="openJsonModalBtn" data-admin-header-action="true" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">JSON ব্যাকআপ</button>
+          <button type="button" id="resetDemoBtn" data-admin-header-action="true" class="btn-danger px-3.5 py-2 text-xs sm:text-sm">ডিফল্ট রিসেট</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ধাপ ১: PON কনফিগারেশন ও কুইক সুইচার -->
+    <section class="app-card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/70 dark:border-slate-700/70 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">ধাপ ১</span>
+          <h2 class="text-lg sm:text-xl font-bold">PON কনফিগারেশন ও কুইক সুইচার</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="openStep1AddModalBtn" class="btn-primary px-3.5 py-2 text-xs sm:text-sm">+ ধাপ ১ অ্যাড মেনু</button>
+          <button type="button" id="deleteHeadOltBtn" class="btn-danger hidden px-3.5 py-2 text-xs sm:text-sm">OLT মুছুন</button>
+        </div>
+      </div>
+
+      <!-- হেড OLT সিলেকশন ট্যাব -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label class="text-xs font-bold opacity-80">হেড OLT সিলেকশন ট্যাব ও সংযুক্ত VLAN (পুরো ডেটার হেড)</label>
+          <span id="headOltPonCountBadge" class="text-xs font-semibold text-sky-700 dark:text-sky-300"></span>
+        </div>
+        <div id="headOltTabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- PON সিলেকশন ও VLAN -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label for="ponSelect" class="block text-xs font-semibold mb-1.5 opacity-80">PON ID নির্বাচন (নির্বাচিত হেড OLT-এর অধীনে)</label>
+          <select id="ponSelect" class="w-full px-3 py-2.5 text-sm font-semibold"></select>
+        </div>
+        <div>
+          <label for="vlanSelect" class="block text-xs font-semibold mb-1.5 opacity-80">দ্রুত VLAN পরিবর্তন</label>
+          <select id="vlanSelect" class="w-full px-3 py-2.5 text-sm font-semibold"></select>
+        </div>
+        <div>
+          <label for="oltTxPowerInput" class="block text-xs font-semibold mb-1.5 opacity-80">OLT Tx Power (dBm — TJ 1 / হেড পাওয়ার)</label>
+          <input type="number" step="0.5" id="oltTxPowerInput" class="w-full px-3 py-2 text-sm font-bold" />
+        </div>
+      </div>
+
+      <!-- কুইক PON সুইচার -->
+      <div>
+        <div class="text-xs font-semibold mb-2 opacity-75">কুইক PON সুইচার</div>
+        <div id="quickPonSwitcher" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- সারসংক্ষেপ কার্ডসমূহ -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="muted-box p-3.5">
+          <div class="text-xs font-semibold opacity-70">নির্বাচিত হেড OLT</div>
+          <div id="selOltDisplay" class="mt-1 text-base font-bold">OLT-01 (Main POP)</div>
+        </div>
+
+        <div class="muted-box p-3.5">
+          <div class="text-xs font-semibold opacity-70">নির্বাচিত PON ID</div>
+          <div id="selPonDisplay" class="mt-1 text-base font-bold">PON-01</div>
+        </div>
+
+        <!-- নির্বাচিত VLAN কার্ড -->
+        <div class="muted-box p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold opacity-70">নির্বাচিত VLAN</span>
+            <button type="button" id="editSelectedVlanBtn" class="hidden rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-bold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">
+              VLAN এডিট
+            </button>
+          </div>
+          <div id="selVlanDisplay" class="mt-1 text-base font-bold">VLAN-101</div>
+          <div id="editVlanEditorBox" class="mt-2 hidden flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              id="editSelectedVlanInput"
+              placeholder="নতুন VLAN (যেমন: VLAN-201)"
+              class="w-full px-2.5 py-1.5 text-xs sm:text-sm"
+            />
+            <div class="flex shrink-0 gap-1.5">
+              <button type="button" id="saveSelectedVlanBtn" class="btn-primary px-2.5 py-1.5 text-xs">সেভ</button>
+              <button type="button" id="cancelSelectedVlanBtn" class="btn-secondary px-2.5 py-1.5 text-xs">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- নির্বাচিত PON এরিয়া কার্ড -->
+        <div class="muted-box p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold opacity-70">নির্বাচিত PON এরিয়া</span>
+            <button type="button" id="editSelectedAreaBtn" class="hidden rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-bold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">
+              এরিয়া সেট / এডিট
+            </button>
+          </div>
+          <div id="selAreaDisplay" class="mt-1 text-base font-bold">জোড় ১ — প্রধান লাইন</div>
+          <div id="editAreaEditorBox" class="mt-2 hidden flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="text"
+              id="editSelectedAreaInput"
+              placeholder="নতুন এরিয়া লিখুন (যেমন: জোড় ১ — দক্ষিণ শাখা)"
+              class="w-full px-2.5 py-1.5 text-xs sm:text-sm"
+            />
+            <div class="flex shrink-0 gap-1.5">
+              <button type="button" id="saveSelectedAreaBtn" class="btn-primary px-2.5 py-1.5 text-xs">সেভ</button>
+              <button type="button" id="cancelSelectedAreaBtn" class="btn-secondary px-2.5 py-1.5 text-xs">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ধাপ ২: অপটিক্যাল পাওয়ার বাজেট ও জয়েন্ট চেইন -->
+    <section class="app-card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/70 dark:border-slate-700/70 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">ধাপ ২</span>
+          <h2 class="text-lg sm:text-xl font-bold">অপটিক্যাল পাওয়ার বাজেট ও জয়েন্ট চেইন</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="addJointBtn" class="btn-primary px-3.5 py-2 text-xs sm:text-sm">+ নতুন জয়েন্ট যুক্ত করুন</button>
+        </div>
+      </div>
+
+      <!-- ধাপ ২ মূল প্যারামিটার কন্ট্রোল -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="muted-box p-3.5">
+          <label for="fiberLossPerKmInput" class="block text-xs font-semibold mb-1 opacity-75">ফাইবার লস (dB / কিমি)</label>
+          <input type="number" step="0.05" min="0" id="fiberLossPerKmInput" class="w-full px-2.5 py-1.5 text-sm font-bold" />
+        </div>
+        <div class="muted-box p-3.5">
+          <label for="spliceLossInput" class="block text-xs font-semibold mb-1 opacity-75">স্প্লাইস লস (dB)</label>
+          <input type="number" step="0.05" min="0" id="spliceLossInput" class="w-full px-2.5 py-1.5 text-sm font-bold" />
+        </div>
+      </div>
+
+      <!-- ধাপ ২ জয়েন্ট চেইন কন্টেইনার -->
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="jointSelect" class="text-xs font-bold opacity-80">দেখার / এডিটের জন্য জয়েন্ট নির্বাচন:</label>
+          <select id="jointSelect" class="px-3 py-1.5 text-xs sm:text-sm font-semibold"></select>
+        </div>
+        <button type="button" id="focusLatestJointBtn" class="btn-secondary hidden px-3 py-1.5 text-xs">
+          সর্বশেষ জয়েন্টে ফিরুন
+        </button>
+      </div>
+      <div id="step2ViewerReadonlyBanner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
+        Writer মোড সক্রিয়: আপনি "+ নতুন জয়েন্ট যুক্ত করুন" দিয়ে নতুন জয়েন্ট তৈরি করতে পারবেন, তবে পুরনো জয়েন্ট এডিট বা ডিলিট করা যাবে না।
+      </div>
+      <div id="jointsContainer" class="space-y-3.5"></div>
+      <div id="previousJointsNotice" class="hidden rounded-xl border border-sky-500/25 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-900 dark:text-sky-200"></div>
+    </section>
+
+    <!-- ধাপ ৩: জয়েন্টের স্টক বুক ও রিপোর্ট -->
+    <section class="app-card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/70 dark:border-slate-700/70 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">ধাপ ৩ • স্টক বুক</span>
+          <h2 class="text-lg sm:text-xl font-bold">জয়েন্টের স্টক বুক ও মালামালের হিসাব</h2>
+          <p class="mt-0.5 text-xs opacity-75">সক্রিয় PON-এর প্রতিটি জয়েন্ট অনুযায়ী রেশিও স্প্লিটার, PLC স্প্লিটার ও স্প্লাইস/TJ স্টক লেজার</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copyStockBookBtn" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm">স্টক বুক কপি করুন</button>
+        </div>
+      </div>
+
+      <div id="step3SummaryStats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- জয়েন্টভিত্তিক স্টক বুক টেবিল -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-900/5 dark:bg-white/5 text-[11px] sm:text-xs uppercase">
+            <tr>
+              <th class="px-3 py-2.5 font-bold">জয়েন্ট</th>
+              <th class="px-3 py-2.5 font-bold">দূরত্ব (মি.)</th>
+              <th class="px-3 py-2.5 font-bold">রেশিও স্প্লিটার</th>
+              <th class="px-3 py-2.5 font-bold">PLC স্প্লিটার</th>
+              <th class="px-3 py-2.5 font-bold">ONU পাওয়ার</th>
+              <th class="px-3 py-2.5 font-bold">স্টক স্ট্যাটাস</th>
+            </tr>
+          </thead>
+          <tbody id="stockBookTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-700/70"></tbody>
+        </table>
+      </div>
+
+      <!-- রেশিও ও PLC মোট স্টক সামারি -->
+      <div id="stockMaterialBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <div>
+        <div class="text-xs font-bold mb-1.5 opacity-75">টেক্সট স্টক লেজার ও পাওয়ার রিপোর্ট</div>
+        <pre id="reportPreviewBox" class="muted-box overflow-x-auto p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap"></pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pon_joint_planner_v2_state';
+      const WRITERS_STORAGE_KEY = 'pon_joint_planner_writers_v1';
+      const ACTIVE_WRITER_KEY = 'pon_joint_planner_active_writer_v1';
+      const EMAILJS_CONFIG_KEY = 'pon_joint_planner_emailjs_v1';
+      const ADMIN_OWNER_EMAIL = 'naim.acc.pahmc@gmail.com';
+      const ADMIN_OWNER_PASSWORDS = ['1234'];
+      const RATIO_LOSS_MAP = {
+        '5:95': { through: 0.35, tap: 13.5 },
+        '10:90': { through: 0.65, tap: 10.5 },
+        '15:85': { through: 0.95, tap: 8.6 },
+        '20:80': { through: 1.25, tap: 7.4 },
+        '25:75': { through: 1.55, tap: 6.5 },
+        '30:70': { through: 1.85, tap: 5.8 },
+        '35:65': { through: 2.20, tap: 5.1 },
+        '40:60': { through: 2.55, tap: 4.5 },
+        '50:50': { through: 3.40, tap: 3.4 }
+      };
+
+      const PLC_LOSS_MAP = {
+        '1x4': { label: '1×4 PLC', loss: 7.2 },
+        '1x8': { label: '1×8 PLC', loss: 10.5 },
+        '1x16': { label: '1×16 PLC', loss: 13.8 }
+      };
+
+      let currentRole = 'admin';
+      let isEditingSelectedVlan = false;
+      let isEditingSelectedArea = false;
+      let selectedJointIndex = null;
+      let pendingPermResolver = null;
+      let modalPonDrafts = [];
+      let isSavingAddModal = false;
+      let store = null;
+      let writerAccounts = [];
+      let activeWriterEmail = '';
+      let toastTimer = null;
+      let deferredInstallPrompt = null;
+      let isAuthenticated = false;
+      let pendingRecoveryOtp = null;
+      let verifiedRecoveryEmail = '';
+      let pendingGmailOtp = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(message) {
+        const banner = $('toastBanner');
+        if (!banner) return;
+        banner.textContent = String(message || '');
+        banner.classList.remove('hidden');
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 2800);
+      }
+
+      function setupAndroidPwa() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0284c7"/><path d="M44 66h104v20H44zm0 40h76v20H44zm92 0h12v20h-12z" fill="#ffffff"/></svg>`;
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+          const manifestObj = {
+            name: 'PON জয়েন্ট ও অপটিক্যাল পাওয়ার প্ল্যানার',
+            short_name: 'PON Planner',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0b1120',
+            theme_color: '#0284c7',
+            icons: [
+              {
+                src: iconDataUrl,
+                sizes: '192x192',
+                type: 'image/svg+xml'
+              }
+            ]
+          };
+
+          const manifestLink = $('pwaManifestLink');
+          if (manifestLink) {
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+            manifestLink.href = URL.createObjectURL(manifestBlob);
+          }
+
+          if ('serviceWorker' in navigator && window.isSecureContext) {
+            const swCode = `
+              const CACHE_NAME = 'pon-joint-planner-v1';
+              self.addEventListener('install', (event) => {
+                self.skipWaiting();
+              });
+              self.addEventListener('activate', (event) => {
+                event.waitUntil(self.clients.claim());
+              });
+              self.addEventListener('fetch', (event) => {
+                if (event.request.method !== 'GET') return;
+                event.respondWith(
+                  caches.match(event.request).then((cached) => cached || fetch(event.request))
+                );
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {
+              // ignore service worker registration errors in sandboxed frames
+            });
+          }
+        } catch (err) {
+          // ignore PWA setup errors
+        }
+      }
+
+      function setActiveWriter(email) {
+        activeWriterEmail = email || '';
+        try {
+          if (activeWriterEmail) {
+            localStorage.setItem(ACTIVE_WRITER_KEY, activeWriterEmail);
+          } else {
+            localStorage.removeItem(ACTIVE_WRITER_KEY);
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function loadWriters() {
+        try {
+          const raw = localStorage.getItem(WRITERS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const list = Array.isArray(parsed) ? parsed : [];
+          const defaultEmail = 'amd869697@gmail.com';
+          const defaultPassword = '15151515';
+          const existingIdx = list.findIndex(
+            (w) => String(w?.email || '').trim().toLowerCase() === defaultEmail
+          );
+          if (existingIdx === -1) {
+            list.unshift({ email: defaultEmail, password: defaultPassword });
+          } else {
+            list[existingIdx] = {
+              ...list[existingIdx],
+              email: defaultEmail,
+              password: String(list[existingIdx]?.password || defaultPassword).trim() || defaultPassword
+            };
+          }
+          return list;
+        } catch (err) {
+          return [{ email: 'amd869697@gmail.com', password: '15151515' }];
+        }
+      }
+
+      function saveWriters() {
+        try {
+          localStorage.setItem(WRITERS_STORAGE_KEY, JSON.stringify(writerAccounts));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function syncRecoveryHint(message) {
+        if ($('forgotPasswordHintText')) $('forgotPasswordHintText').textContent = message;
+        if ($('pageForgotHintText')) $('pageForgotHintText').textContent = message;
+      }
+
+      function loadEmailJsConfig() {
+        try {
+          const raw = localStorage.getItem(EMAILJS_CONFIG_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return {
+            publicKey: String(parsed?.publicKey || '').trim(),
+            serviceId: String(parsed?.serviceId || '').trim(),
+            templateId: String(parsed?.templateId || '').trim()
+          };
+        } catch (err) {
+          return { publicKey: '', serviceId: '', templateId: '' };
+        }
+      }
+
+      function saveEmailJsConfig(cfg) {
+        try {
+          localStorage.setItem(
+            EMAILJS_CONFIG_KEY,
+            JSON.stringify({
+              publicKey: String(cfg?.publicKey || '').trim(),
+              serviceId: String(cfg?.serviceId || '').trim(),
+              templateId: String(cfg?.templateId || '').trim()
+            })
+          );
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function hasEmailJsConfig(cfg) {
+        return Boolean(cfg && cfg.publicKey && cfg.serviceId && cfg.templateId);
+      }
+
+      function syncEmailJsConfigUI() {
+        const cfg = loadEmailJsConfig();
+        const configured = hasEmailJsConfig(cfg);
+        const modeLabel = configured
+          ? `মোড: লাইভ Gmail (${cfg.serviceId})`
+          : 'মোড: লোকাল ডেমো OTP (আসল Gmail-এ নিতে সেটআপ দিন)';
+
+        if ($('gateOtpDeliveryModeText')) $('gateOtpDeliveryModeText').textContent = modeLabel;
+        if ($('pageOtpDeliveryModeText')) $('pageOtpDeliveryModeText').textContent = modeLabel;
+
+        if ($('emailJsPublicKeyInput')) $('emailJsPublicKeyInput').value = cfg.publicKey;
+        if ($('emailJsServiceIdInput')) $('emailJsServiceIdInput').value = cfg.serviceId;
+        if ($('emailJsTemplateIdInput')) $('emailJsTemplateIdInput').value = cfg.templateId;
+
+        if ($('pageEmailJsPublicKeyInput')) $('pageEmailJsPublicKeyInput').value = cfg.publicKey;
+        if ($('pageEmailJsServiceIdInput')) $('pageEmailJsServiceIdInput').value = cfg.serviceId;
+        if ($('pageEmailJsTemplateIdInput')) $('pageEmailJsTemplateIdInput').value = cfg.templateId;
+      }
+
+      async function sendRecoveryGmailOtp(rawEmail) {
+        const email = String(rawEmail || '').trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+          showToast('আগে সঠিক Gmail ঠিকানা লিখুন।');
+          return false;
+        }
+        verifiedRecoveryEmail = '';
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        pendingRecoveryOtp = {
+          email,
+          code,
+          expiresAt: Date.now() + 5 * 60 * 1000
+        };
+
+        const cfg = loadEmailJsConfig();
+        if (hasEmailJsConfig(cfg)) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 7000);
+          try {
+            const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                service_id: cfg.serviceId,
+                template_id: cfg.templateId,
+                user_id: cfg.publicKey,
+                template_params: {
+                  to_email: email,
+                  email: email,
+                  otp_code: code,
+                  app_name: 'PON Planner'
+                }
+              })
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+              syncRecoveryHint(`OTP আপনার Gmail (${email})-এ পাঠানো হয়েছে (৫ মিনিট মেয়াদ)।`);
+              showToast(`${email}-এর Gmail ইনবক্সে OTP পাঠানো হয়েছে!`);
+              return true;
+            }
+            const errText = await res.text();
+            syncRecoveryHint(`EmailJS পাঠাতে পারেনি (${res.status})। ডেমো কোড: ${code}`);
+            showToast(`EmailJS ত্রুটি: ${errText || res.status}`);
+            return true;
+          } catch (err) {
+            clearTimeout(timeoutId);
+            const reason = err && err.name === 'AbortError' ? 'টাইমআউট' : 'নেটওয়ার্ক/EmailJS ত্রুটি';
+            syncRecoveryHint(`${reason}। ডেমো কোড: ${code}`);
+            showToast('ইমেইল পাঠাতে দেরি/সমস্যা হয়েছে, ডেমো OTP দেখানো হয়েছে।');
+            return true;
+          }
+        }
+
+        syncRecoveryHint(`ডেমো OTP তৈরি হয়েছে (${email}) • কোড: ${code} (আসল Gmail-এ পাঠাতে EmailJS সেটআপ দিন)`);
+        showToast(`ডেমো OTP কোড: ${code}`);
+        return true;
+      }
+
+      function verifyRecoveryGmailOtp(rawEmail, rawCode) {
+        const email = String(rawEmail || '').trim().toLowerCase();
+        const code = String(rawCode || '').trim();
+        if (!pendingRecoveryOtp || pendingRecoveryOtp.email !== email) {
+          showToast('আগে এই Gmail-এর জন্য Gmail OTP পাঠান।');
+          return false;
+        }
+        if (Date.now() > pendingRecoveryOtp.expiresAt) {
+          pendingRecoveryOtp = null;
+          verifiedRecoveryEmail = '';
+          showToast('OTP-এর মেয়াদ শেষ হয়ে গেছে। নতুন OTP নিন।');
+          return false;
+        }
+        if (code !== pendingRecoveryOtp.code) {
+          showToast('ভুল OTP কোড দিয়েছেন।');
+          return false;
+        }
+        verifiedRecoveryEmail = email;
+        pendingRecoveryOtp = null;
+        if (email === ADMIN_OWNER_EMAIL) {
+          syncRecoveryHint(`OTP যাচাই সফল! Admin পিন: ${ADMIN_OWNER_PASSWORDS.join(' অথবা ')}`);
+        } else {
+          const found = writerAccounts.find((w) => String(w.email || '').trim().toLowerCase() === email);
+          syncRecoveryHint(
+            found
+              ? `OTP যাচাই সফল! বর্তমান পাসওয়ার্ড: ${found.password} (চাইলে নিচে নতুন পাসওয়ার্ড দিন)`
+              : 'OTP যাচাই সফল! নিচে নতুন পাসওয়ার্ড লিখুন।'
+          );
+        }
+        showToast('Gmail OTP যাচাই সম্পন্ন হয়েছে।');
+        return true;
+      }
+
+      function performLogout() {
+        setActiveWriter('');
+        isAuthenticated = false;
+        currentRole = 'viewer';
+        if ($('roleSelect')) $('roleSelect').value = 'viewer';
+        if ($('gatePasswordInput')) $('gatePasswordInput').value = '';
+        if ($('writerPasswordInput')) $('writerPasswordInput').value = '';
+        closeWriterModal();
+        renderAll();
+        showToast('লগআউট করা হয়েছে। পুনরায় লগইন করুন।');
+      }
+
+      function reloadApp() {
+        try {
+          store = loadStore();
+          writerAccounts = loadWriters();
+          const savedActive = localStorage.getItem(ACTIVE_WRITER_KEY) || '';
+          if (savedActive === ADMIN_OWNER_EMAIL) {
+            activeWriterEmail = ADMIN_OWNER_EMAIL;
+            isAuthenticated = true;
+            currentRole = 'admin';
+          } else if (savedActive && writerAccounts.some((w) => w.email === savedActive)) {
+            activeWriterEmail = savedActive;
+            isAuthenticated = true;
+            currentRole = 'viewer';
+          } else {
+            activeWriterEmail = '';
+            isAuthenticated = false;
+            currentRole = 'viewer';
+          }
+          if ($('roleSelect')) $('roleSelect').value = currentRole;
+          renderAll();
+          showToast('অ্যাপ রিলোড সম্পন্ন হয়েছে।');
+        } catch (err) {
+          showToast('রিলোড করতে সমস্যা হয়েছে।');
+        }
+      }
+
+      function renderWriterAuthUI() {
+        const labelEl = $('writerAuthBtnLabel');
+        const logoutBtn = $('logoutWriterIdBtn');
+        const listEl = $('savedWritersList');
+        const isWriterMode = currentRole !== 'admin';
+
+        document.querySelectorAll('[data-admin-header-action="true"]').forEach((el) => {
+          el.classList.toggle('hidden', isWriterMode);
+        });
+        $('openJsonModalBtn')?.classList.toggle('hidden', isWriterMode);
+        $('resetDemoBtn')?.classList.toggle('hidden', isWriterMode);
+        $('installAndroidAppBtn')?.classList.remove('hidden');
+        $('roleSelect')?.closest('div')?.classList.remove('hidden');
+        $('openWriterModalBtn')?.classList.remove('hidden');
+        $('headerLogoutBtn')?.classList.remove('hidden');
+
+        if (labelEl) {
+          if (activeWriterEmail === ADMIN_OWNER_EMAIL) {
+            labelEl.textContent = `Admin: ${activeWriterEmail}`;
+          } else if (activeWriterEmail) {
+            labelEl.textContent = `Writer: ${activeWriterEmail}`;
+          } else {
+            labelEl.textContent = 'Writer লগইন';
+          }
+        }
+        if (logoutBtn) {
+          logoutBtn.classList.toggle('hidden', !activeWriterEmail);
+        }
+        if (listEl) {
+          if (!writerAccounts.length) {
+            listEl.innerHTML = `<div class="opacity-70">এখনো কোনো Writer ID তৈরি করা হয়নি।</div>`;
+          } else {
+            listEl.innerHTML = writerAccounts
+              .map((acc) => {
+                const isCurrent = acc.email === activeWriterEmail;
+                return `
+                  <div class="flex items-center justify-between gap-2 rounded-lg bg-white/75 dark:bg-slate-900/60 px-2.5 py-1.5 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="truncate">
+                      <span class="font-bold">${acc.email}</span>
+                      ${isCurrent ? '<span class="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">লগইনড</span>' : ''}
+                    </div>
+                    <button type="button" data-quick-writer-email="${String(acc.email).replace(/"/g, '&quot;')}" class="btn-secondary shrink-0 px-2 py-0.5 text-[11px]">
+                      ব্যবহার করুন
+                    </button>
+                  </div>
+                `;
+              })
+              .join('');
+          }
+        }
+      }
+
+      function openWriterModal() {
+        if ($('writerEmailInput') && !$('writerEmailInput').value.trim()) {
+          $('writerEmailInput').value = activeWriterEmail && activeWriterEmail !== ADMIN_OWNER_EMAIL ? activeWriterEmail : '';
+        }
+        renderWriterAuthUI();
+        $('writerAuthModal')?.classList.remove('hidden');
+        $('writerAuthModal')?.classList.add('flex');
+        $('writerPasswordInput')?.focus();
+      }
+
+      function closeWriterModal() {
+        $('writerAuthModal')?.classList.add('hidden');
+        $('writerAuthModal')?.classList.remove('flex');
+      }
+
+      function copyToClipboardSafe(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(
+              () => showToast(successMsg),
+              () => fallbackCopy(text, successMsg)
+            );
+            return;
+          }
+          fallbackCopy(text, successMsg);
+        } catch (err) {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('কপি করা সম্ভব হয়নি।');
+        }
+      }
+
+      function askPermission(title, message) {
+        return new Promise((resolve) => {
+          pendingPermResolver = resolve;
+          $('permModalTitle').textContent = title;
+          $('permModalMessage').textContent = message;
+          $('permissionModal').classList.remove('hidden');
+          $('permissionModal').classList.add('flex');
+        });
+      }
+
+      function closePermissionModal(result) {
+        $('permissionModal').classList.add('hidden');
+        $('permissionModal').classList.remove('flex');
+        const resolver = pendingPermResolver;
+        pendingPermResolver = null;
+        if (resolver) resolver(Boolean(result));
+      }
+
+      function makeDefaultJoints(preset = 'standard') {
+        const base = [
+          { name: 'জয়েন্ট ১', meters: 600, ratio: '15:85', plcType: '1x8', isTj: true, tjCompleted: true, tjLocked: false, tjArea: '' },
+          { name: 'জয়েন্ট ২', meters: 1400, ratio: '20:80', plcType: '1x8', isTj: false, tjCompleted: false, tjLocked: false, tjArea: '' },
+          { name: 'জয়েন্ট ৩', meters: 2500, ratio: '30:70', plcType: '1x8', isTj: true, tjCompleted: true, tjLocked: false, tjArea: '' },
+          { name: 'জয়েন্ট ৪', meters: 3800, ratio: '40:60', plcType: '1x8', isTj: false, tjCompleted: false, tjLocked: false, tjArea: '' }
+        ];
+        if (preset === 'alt') {
+          return [
+            { name: 'জয়েন্ট ১', meters: 500, ratio: '10:90', plcType: '1x8', isTj: true, tjCompleted: true, tjLocked: false, tjArea: '' },
+            { name: 'জয়েন্ট ২', meters: 1600, ratio: '20:80', plcType: '1x8', isTj: false, tjCompleted: false, tjLocked: false, tjArea: '' },
+            { name: 'জয়েন্ট ৩', meters: 3100, ratio: '30:70', plcType: '1x8', isTj: true, tjCompleted: true, tjLocked: false, tjArea: '' }
+          ];
+        }
+        return base;
+      }
+
+      function createDefaultStore() {
+        return {
+          headOlt: 'OLT-01 (Main POP)',
+          activePonId: 'PON-01',
+          lists: {
+            olts: ['OLT-01 (Main POP)', 'OLT-02 (North POP)'],
+            areas: ['জোড় ১ — প্রধান লাইন', 'জোড় ২ — উত্তর শাখা']
+          },
+          selections: {
+            area: 'জোড় ১ — প্রধান লাইন'
+          },
+          ponRecords: {
+            'PON-01': {
+              ponId: 'PON-01',
+              oltInfo: 'OLT-01 (Main POP)',
+              vlan: 'VLAN-101',
+              area: 'জোড় ১ — প্রধান লাইন',
+              txPower: 5.0,
+              fiberLossPerKm: 0.35,
+              spliceLoss: 0.1,
+              plcType: '1x8',
+              joints: makeDefaultJoints('standard')
+            },
+            'PON-02': {
+              ponId: 'PON-02',
+              oltInfo: 'OLT-01 (Main POP)',
+              vlan: 'VLAN-102',
+              area: 'জোড় ১ — প্রধান লাইন',
+              txPower: 5.0,
+              fiberLossPerKm: 0.35,
+              spliceLoss: 0.1,
+              plcType: '1x8',
+              joints: makeDefaultJoints('alt')
+            },
+            'PON-03': {
+              ponId: 'PON-03',
+              oltInfo: 'OLT-02 (North POP)',
+              vlan: 'VLAN-201',
+              area: 'জোড় ২ — উত্তর শাখা',
+              txPower: 6.0,
+              fiberLossPerKm: 0.35,
+              spliceLoss: 0.1,
+              plcType: '1x8',
+              joints: makeDefaultJoints('standard')
+            }
+          }
+        };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultStore();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.ponRecords || typeof parsed.ponRecords !== 'object') {
+            return createDefaultStore();
+          }
+          const def = createDefaultStore();
+          const merged = {
+            headOlt: parsed.headOlt || def.headOlt,
+            activePonId: parsed.activePonId || def.activePonId,
+            lists: {
+              olts: Array.isArray(parsed.lists?.olts) && parsed.lists.olts.length ? parsed.lists.olts : def.lists.olts,
+              areas: Array.isArray(parsed.lists?.areas) && parsed.lists.areas.length ? parsed.lists.areas : def.lists.areas
+            },
+            selections: {
+              area: parsed.selections?.area || def.selections.area
+            },
+            ponRecords: parsed.ponRecords
+          };
+          if (!merged.lists.olts.includes(merged.headOlt)) {
+            merged.lists.olts.unshift(merged.headOlt);
+          }
+          if (!merged.ponRecords[merged.activePonId]) {
+            const firstKey = Object.keys(merged.ponRecords)[0];
+            if (firstKey) {
+              merged.activePonId = firstKey;
+              merged.headOlt = merged.ponRecords[firstKey].oltInfo || merged.headOlt;
+            }
+          }
+          return merged;
+        } catch (err) {
+          return createDefaultStore();
+        }
+      }
+
+      function persistStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (err) {
+          showToast('লোকাল স্টোরেজে সংরক্ষণ করা যায়নি।');
+        }
+      }
+
+      function getRecordsForHeadOlt(oltName) {
+        return Object.values(store.ponRecords).filter((r) => r.oltInfo === oltName);
+      }
+
+      function getVlansForHeadOlt(oltName) {
+        const recs = getRecordsForHeadOlt(oltName);
+        const set = new Set();
+        recs.forEach((r) => {
+          if (r && String(r.vlan || '').trim()) {
+            set.add(String(r.vlan).trim());
+          }
+        });
+        return Array.from(set);
+      }
+
+      function getActiveRecord() {
+        const headRecs = getRecordsForHeadOlt(store.headOlt);
+        if (store.ponRecords[store.activePonId] && store.ponRecords[store.activePonId].oltInfo === store.headOlt) {
+          return store.ponRecords[store.activePonId];
+        }
+        if (headRecs.length > 0) {
+          store.activePonId = headRecs[0].ponId;
+          return headRecs[0];
+        }
+        const fallbackKey = Object.keys(store.ponRecords)[0];
+        return store.ponRecords[fallbackKey];
+      }
+
+      function computeJointChain(rec) {
+        const tx = Number(rec.txPower) || 0;
+        const lossPerKm = Number(rec.fiberLossPerKm) || 0;
+        const spliceLoss = Number(rec.spliceLoss) || 0;
+        const defaultPlcKey = rec.plcType || '1x8';
+        const joints = Array.isArray(rec.joints) ? rec.joints : [];
+
+        let currentPower = tx;
+        let prevMeters = 0;
+
+        return joints.map((j, idx) => {
+          const rawMeters =
+            typeof j.meters === 'number' || (typeof j.meters === 'string' && j.meters.trim() !== '')
+              ? Number(j.meters)
+              : (Number(j.km) || 0) * 1000;
+          const meters = Math.max(0, Number.isFinite(rawMeters) ? rawMeters : 0);
+          const spanMeters = Math.max(0, meters - prevMeters);
+          prevMeters = meters;
+
+          const spanFiberLoss = (spanMeters / 1000) * lossPerKm;
+          const totalSpliceLoss = spliceLoss * (j.isTj ? 2 : 1);
+          const calculatedReceivedDbm = currentPower - spanFiberLoss - totalSpliceLoss;
+          const hasManualReceived =
+            typeof j.manualReceivedDbm === 'number' && Number.isFinite(j.manualReceivedDbm);
+          const receivedDbm = hasManualReceived ? j.manualReceivedDbm : calculatedReceivedDbm;
+
+          const ratioSpec = RATIO_LOSS_MAP[j.ratio] || RATIO_LOSS_MAP['20:80'];
+          const plcKey = j.plcType && PLC_LOSS_MAP[j.plcType] ? j.plcType : defaultPlcKey;
+          const plcSpec = PLC_LOSS_MAP[plcKey] || PLC_LOSS_MAP['1x8'];
+
+          const throughPower = receivedDbm - ratioSpec.through;
+          const tapPower = receivedDbm - ratioSpec.tap;
+          const onuPower = tapPower - plcSpec.loss;
+          const totalLossFromTx = tx - onuPower;
+
+          currentPower = throughPower;
+
+          let status = 'আদর্শ';
+          if (onuPower < -26 || onuPower > -8) {
+            status = 'সতর্কতা';
+          } else if (onuPower < -24) {
+            status = 'সীমান্তবর্তী';
+          }
+
+          const isTj = Boolean(j.isTj);
+          const tjCompleted = Boolean(j.tjCompleted) || isTj;
+          const tjLocked = Boolean(j.tjLocked);
+
+          return {
+            index: idx,
+            name: j.name || `জয়েন্ট ${idx + 1}`,
+            meters,
+            spanMeters,
+            receivedDbm,
+            hasManualReceived,
+            spanFiberLoss,
+            totalSpliceLoss,
+            ratio: j.ratio || '20:80',
+            plcType: plcKey,
+            plcLabel: plcSpec.label,
+            throughPower,
+            tapPower,
+            onuPower,
+            totalLossFromTx,
+            isTj,
+            tjCompleted,
+            tjLocked,
+            tjArea: typeof j.tjArea === 'string' ? j.tjArea : '',
+            isNewByViewer: Boolean(j.isNewByViewer),
+            status
+          };
+        });
+      }
+
+      function renderStep2() {
+        const rec = getActiveRecord();
+        if (!rec) return;
+
+        const isAdmin = currentRole === 'admin';
+        const viewerBanner = $('step2ViewerReadonlyBanner');
+        if (viewerBanner) {
+          viewerBanner.classList.toggle('hidden', isAdmin);
+          viewerBanner.textContent =
+            'Writer মোড সক্রিয়: আপনি "+ নতুন জয়েন্ট যুক্ত করুন" দিয়ে নতুন জয়েন্ট তৈরি করতে পারবেন, তবে পুরনো জয়েন্ট এডিট বা ডিলিট করা যাবে না।';
+        }
+        if ($('addJointBtn')) {
+          $('addJointBtn').classList.remove('hidden');
+          $('addJointBtn').disabled = false;
+        }
+        if ($('fiberLossPerKmInput')) {
+          $('fiberLossPerKmInput').value = rec.fiberLossPerKm ?? 0.35;
+          $('fiberLossPerKmInput').disabled = !isAdmin;
+        }
+        if ($('spliceLossInput')) {
+          $('spliceLossInput').value = rec.spliceLoss ?? 0.1;
+          $('spliceLossInput').disabled = !isAdmin;
+        }
+
+        const container = $('jointsContainer');
+        const prevNotice = $('previousJointsNotice');
+        const jointSelect = $('jointSelect');
+        const focusLatestBtn = $('focusLatestJointBtn');
+        if (!container) return;
+
+        const chain = computeJointChain(rec);
+        if (chain.length === 0) {
+          selectedJointIndex = null;
+          if (jointSelect) {
+            jointSelect.innerHTML = `<option value="">কোনো জয়েন্ট নেই</option>`;
+            jointSelect.disabled = true;
+          }
+          if (focusLatestBtn) focusLatestBtn.classList.add('hidden');
+          if (prevNotice) {
+            prevNotice.classList.add('hidden');
+            prevNotice.textContent = '';
+          }
+          container.innerHTML = '<div class="muted-box p-4 text-xs sm:text-sm opacity-75">কোনো জয়েন্ট যুক্ত নেই।</div>';
+          return;
+        }
+
+        if (
+          typeof selectedJointIndex !== 'number' ||
+          selectedJointIndex < 0 ||
+          selectedJointIndex >= chain.length
+        ) {
+          selectedJointIndex = chain.length - 1;
+        }
+
+        const activeItem = chain[selectedJointIndex];
+        const isLatestSelected = selectedJointIndex === chain.length - 1;
+        const earlierCount = chain.length - 1;
+
+        if (jointSelect) {
+          jointSelect.disabled = false;
+          jointSelect.innerHTML = chain
+            .map(
+              (j) =>
+                `<option value="${j.index}" ${j.index === selectedJointIndex ? 'selected' : ''}>${j.name} (${j.meters} মি. • ${j.ratio})${j.index === chain.length - 1 ? ' — সর্বশেষ' : ''}</option>`
+            )
+            .join('');
+        }
+
+        if (focusLatestBtn) {
+          focusLatestBtn.classList.toggle('hidden', isLatestSelected);
+        }
+
+        const canEditActiveJoint = isAdmin || Boolean(activeItem.isNewByViewer);
+
+        if (prevNotice) {
+          if (earlierCount > 0) {
+            prevNotice.classList.remove('hidden');
+            prevNotice.textContent = isLatestSelected
+              ? isAdmin
+                ? `আগের ${earlierCount}টি জয়েন্ট (জয়েন্ট ১ থেকে জয়েন্ট ${earlierCount}) নিচে ধাপ ৩ স্টক বুকে সংরক্ষিত আছে; ধাপ ২-এ সর্বশেষ জয়েন্ট (${activeItem.name}) দেখানো হচ্ছে। চাইলে উপরের ড্রপডাউন থেকে যেকোনো জয়েন্ট সিলেক্ট করে এডিট করতে পারেন।`
+                : `আগের ${earlierCount}টি জয়েন্ট (জয়েন্ট ১ থেকে জয়েন্ট ${earlierCount}) নিচে ধাপ ৩ স্টক বুকে সংরক্ষিত আছে; ধাপ ২-এ সর্বশেষ জয়েন্ট (${activeItem.name}) দেখানো হচ্ছে (Writer মোডে নতুন জয়েন্ট তৈরি করা যাবে, পুরনো জয়েন্ট এডিট বন্ধ)।`
+              : `আপনি এখন "${activeItem.name}" সিলেক্ট করে ${canEditActiveJoint ? 'এডিট করছেন' : 'দেখছেন (Writer মোডে পুরনো জয়েন্ট এডিট বন্ধ)'}। বাকি ${earlierCount}টি জয়েন্ট ধাপ ৩ স্টক বুকে তালিকাভুক্ত আছে।`;
+          } else {
+            prevNotice.classList.add('hidden');
+            prevNotice.textContent = '';
+          }
+        }
+
+        container.innerHTML = [activeItem]
+          .map((item) => {
+            const badgeStyle =
+              item.status === 'আদর্শ'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : item.status === 'সীমান্তবর্তী'
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300';
+
+            const perJointRatioOpts = Object.keys(RATIO_LOSS_MAP)
+              .map((r) => `<option value="${r}" ${r === item.ratio ? 'selected' : ''}>${r}</option>`)
+              .join('');
+
+            const perJointPlcOpts = Object.entries(PLC_LOSS_MAP)
+              .map(([key, spec]) => `<option value="${key}" ${key === item.plcType ? 'selected' : ''}>${spec.label} (-${spec.loss} dB)</option>`)
+              .join('');
+
+            const deleteBtnHtml = canEditActiveJoint
+              ? `<button type="button" data-joint-action="delete" data-index="${item.index}" class="btn-danger px-2.5 py-1 text-xs">ডিলিট</button>`
+              : '';
+
+            const tjSaveControlHtml = !canEditActiveJoint
+              ? item.tjLocked
+                ? `<span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">সেভড ✓</span>`
+                : ''
+              : item.tjLocked
+              ? `<span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">সেভড ✓</span>`
+              : item.tjCompleted || item.isTj
+              ? `<button type="button" data-joint-action="saveTj" data-index="${item.index}" class="btn-primary px-2.5 py-1 text-xs">সেভ</button>`
+              : '';
+
+            const recInputValue = item.hasManualReceived
+              ? Number(item.receivedDbm).toFixed(2)
+              : '';
+
+            const disabledAttr = !canEditActiveJoint ? 'disabled' : '';
+            const checkboxInteractiveCls =
+              canEditActiveJoint && !item.tjLocked ? 'cursor-pointer' : 'cursor-not-allowed opacity-80';
+
+            return `
+              <div class="muted-box p-3.5 sm:p-4 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm sm:text-base">${item.name}</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badgeStyle}">${item.status}</span>
+                    <span class="text-xs opacity-70">(স্প্যান: ${item.spanMeters} মিটার)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${checkboxInteractiveCls} select-none">
+                      <input
+                        type="checkbox"
+                        data-joint-action="tjComplete"
+                        data-index="${item.index}"
+                        ${item.tjCompleted ? 'checked' : ''}
+                        ${!canEditActiveJoint || item.tjLocked ? 'disabled' : ''}
+                        class="h-4 w-4 rounded border-slate-400"
+                      />
+                      <span>TJ কমপ্লিট</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${checkboxInteractiveCls} select-none">
+                      <input
+                        type="checkbox"
+                        data-joint-action="tj"
+                        data-index="${item.index}"
+                        ${item.isTj ? 'checked' : ''}
+                        ${!canEditActiveJoint || item.tjLocked ? 'disabled' : ''}
+                        class="h-4 w-4 rounded border-slate-400"
+                      />
+                      <span>TJ জয়েন্ট (+1 স্প্লাইস)</span>
+                    </label>
+                    ${tjSaveControlHtml}
+                    ${deleteBtnHtml}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold mb-1 opacity-75">TJ এরিয়া / লোকেশন নোট (TJ কোথায় আছে লিখে রাখুন)</label>
+                  <input
+                    type="text"
+                    data-joint-action="tjArea"
+                    data-index="${item.index}"
+                    value="${String(item.tjArea || '').replace(/"/g, '&quot;')}"
+                    placeholder="যেমন: বাজার মোড় খাম্বা #১২ বা মসজিদ গলির মাথায় TJ বক্স"
+                    ${disabledAttr}
+                    class="w-full px-2.5 py-1.5 text-xs sm:text-sm"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1 opacity-75">১. Distance (মিটার)</label>
+                    <input
+                      type="number"
+                      step="10"
+                      min="0"
+                      data-joint-action="meters"
+                      data-index="${item.index}"
+                      value="${item.meters}"
+                      ${disabledAttr}
+                      class="w-full px-2.5 py-1.5 text-sm font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <label class="text-xs font-semibold opacity-75">২. Received dBm</label>
+                      ${
+                        item.hasManualReceived && canEditActiveJoint
+                          ? `<button type="button" data-joint-action="clearReceived" data-index="${item.index}" class="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline">Auto</button>`
+                          : `<span class="text-[11px] opacity-60">${item.hasManualReceived ? 'Manual' : 'Auto'}</span>`
+                      }
+                    </div>
+                    <input
+                      type="number"
+                      step="0.1"
+                      data-joint-action="receivedDbm"
+                      data-index="${item.index}"
+                      value="${recInputValue}"
+                      placeholder="${item.receivedDbm.toFixed(2)}"
+                      ${disabledAttr}
+                      class="w-full px-2.5 py-1.5 text-sm font-semibold"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold mb-1 opacity-75">৩. Ratio স্প্লিটার</label>
+                    <select
+                      data-joint-action="ratio"
+                      data-index="${item.index}"
+                      ${disabledAttr}
+                      class="w-full px-2.5 py-1.5 text-sm font-semibold"
+                    >
+                      ${perJointRatioOpts}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold mb-1 opacity-75">৪. Splitter (PLC)</label>
+                    <select
+                      data-joint-action="plcType"
+                      data-index="${item.index}"
+                      ${disabledAttr}
+                      class="w-full px-2.5 py-1.5 text-sm font-semibold"
+                    >
+                      ${perJointPlcOpts}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
+                  <div class="rounded-lg bg-slate-900/5 dark:bg-white/5 p-2.5">
+                    <div class="opacity-70">৫. Calculation • Received</div>
+                    <div class="mt-0.5 font-bold text-sm">${item.receivedDbm.toFixed(2)} dBm</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-900/5 dark:bg-white/5 p-2.5">
+                    <div class="opacity-70">Through (মেইন লাইন)</div>
+                    <div class="mt-0.5 font-bold text-sm">${item.throughPower.toFixed(2)} dBm</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-900/5 dark:bg-white/5 p-2.5">
+                    <div class="opacity-70">Tap পাওয়ার</div>
+                    <div class="mt-0.5 font-bold text-sm">${item.tapPower.toFixed(2)} dBm</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-900/5 dark:bg-white/5 p-2.5">
+                    <div class="opacity-70">ONU পাওয়ার (${item.plcLabel})</div>
+                    <div class="mt-0.5 font-bold text-sm">${item.onuPower.toFixed(2)} dBm</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function buildReportText() {
+        const rec = getActiveRecord();
+        if (!rec) return '';
+        const chain = computeJointChain(rec);
+        const plcSpec = PLC_LOSS_MAP[rec.plcType] || PLC_LOSS_MAP['1x8'];
+
+        const ratioCounts = {};
+        chain.forEach((j) => {
+          ratioCounts[j.ratio] = (ratioCounts[j.ratio] || 0) + 1;
+        });
+        const ratioSummaryText =
+          Object.entries(ratioCounts)
+            .map(([r, c]) => `${r} (${c}টি)`)
+            .join(', ') || 'নেই';
+
+        const lines = [
+          '====================================================',
+          `জয়েন্ট স্টক বুক ও PON রিপোর্ট: ${rec.ponId} | হেড OLT: ${store.headOlt}`,
+          `VLAN: ${rec.vlan} | PON এরিয়া: ${rec.area}`,
+          `OLT Tx: ${rec.txPower} dBm | ড্রপ PLC: ${plcSpec.label} (${chain.length}টি)`,
+          `রেশিও স্টক: ${ratioSummaryText}`,
+          '===================================================='
+        ];
+        chain.forEach((j, idx) => {
+          const tjNoteText = j.tjArea ? ` | TJ এরিয়া: ${j.tjArea}` : '';
+          lines.push(
+            `${idx + 1}. ${j.name} | ${j.meters} মি. | রেশিও: ${j.ratio} (1টি) | PLC: ${plcSpec.label} (1টি) -> ONU: ${j.onuPower.toFixed(2)} dBm [${j.status}]${tjNoteText}`
+          );
+        });
+        return lines.join('\n');
+      }
+
+      function renderStep3() {
+        const rec = getActiveRecord();
+        if (!rec) return;
+        const chain = computeJointChain(rec);
+        const plcSpec = PLC_LOSS_MAP[rec.plcType] || PLC_LOSS_MAP['1x8'];
+
+        const totalJoints = chain.length;
+        const totalPlcCount = totalJoints;
+
+        $('step3SummaryStats').innerHTML = `
+          <div class="muted-box p-3.5">
+            <div class="text-xs font-semibold opacity-70">মোট জয়েন্ট ও রেশিও স্টক</div>
+            <div class="mt-1 text-lg font-bold">${totalJoints}টি</div>
+          </div>
+          <div class="muted-box p-3.5">
+            <div class="text-xs font-semibold opacity-70">মোট PLC (${plcSpec.label})</div>
+            <div class="mt-1 text-lg font-bold">${totalPlcCount}টি</div>
+          </div>
+          <div class="muted-box p-3.5">
+            <div class="text-xs font-semibold opacity-70">সক্রিয় PON</div>
+            <div class="mt-1 text-lg font-bold">${rec.ponId}</div>
+          </div>
+          <div class="muted-box p-3.5">
+            <div class="text-xs font-semibold opacity-70">OLT Tx পাওয়ার</div>
+            <div class="mt-1 text-lg font-bold">${rec.txPower} dBm</div>
+          </div>
+        `;
+
+        const tbody = $('stockBookTableBody');
+        if (tbody) {
+          if (chain.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="px-3 py-4 text-center text-xs opacity-70">স্টক বুকে দেখানোর মতো কোনো জয়েন্ট নেই।</td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = chain
+              .map((item) => {
+                const statusBadge =
+                  item.status === 'আদর্শ'
+                    ? '<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">আদর্শ</span>'
+                    : item.status === 'সীমান্তবর্তী'
+                    ? '<span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">সীমান্তবর্তী</span>'
+                    : '<span class="rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">সতর্কতা</span>';
+
+                const tjAreaBadge = item.tjArea
+                  ? `<div class="mt-1 text-[11px] font-medium text-sky-700 dark:text-sky-300">TJ এরিয়া: ${item.tjArea}</div>`
+                  : `<div class="mt-1 text-[11px] opacity-55">TJ এরিয়া নোট নেই</div>`;
+
+                return `
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold">
+                      <div>${item.name}</div>
+                      ${tjAreaBadge}
+                    </td>
+                    <td class="px-3 py-2.5">${item.meters} মি.</td>
+                    <td class="px-3 py-2.5 font-semibold">${item.ratio} (1টি)</td>
+                    <td class="px-3 py-2.5 font-semibold">${plcSpec.label} (1টি)</td>
+                    <td class="px-3 py-2.5 font-bold">${item.onuPower.toFixed(2)} dBm</td>
+                    <td class="px-3 py-2.5">${statusBadge}</td>
+                  </tr>
+                `;
+              })
+              .join('');
+          }
+        }
+
+        const breakdownEl = $('stockMaterialBreakdown');
+        if (breakdownEl) {
+          const ratioCounts = {};
+          chain.forEach((j) => {
+            ratioCounts[j.ratio] = (ratioCounts[j.ratio] || 0) + 1;
+          });
+          const ratioPills =
+            Object.entries(ratioCounts)
+              .map(
+                ([r, count]) =>
+                  `<span class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-800 dark:text-sky-200">${r} : ${count}টি</span>`
+              )
+              .join('') || '<span class="text-xs opacity-70">কোনো রেশিও স্প্লিটার নেই</span>';
+
+          const tjNotesList = chain.filter((j) => String(j.tjArea || '').trim() !== '');
+          const tjNotesHtml =
+            tjNotesList.length > 0
+              ? tjNotesList
+                  .map(function (j) {
+                    return '<div class="rounded-lg bg-slate-900/5 dark:bg-white/5 px-2.5 py-1.5 text-xs"><span class="font-bold">' + j.name + ':</span> ' + j.tjArea + '</div>';
+                  })
+                  .join('')
+              : '<div class="text-xs opacity-70">কোনো TJ এরিয়া নোট লেখা হয়নি।</div>';
+
+          breakdownEl.innerHTML = `
+            <div class="muted-box p-3.5 space-y-3">
+              <div>
+                <div class="text-xs font-semibold opacity-75 mb-2">রেশিও স্প্লিটার স্টক ব্রেকডাউন</div>
+                <div class="flex flex-wrap gap-2">${ratioPills}</div>
+              </div>
+              <div class="border-t border-slate-200/70 dark:border-slate-700/70 pt-2.5">
+                <div class="text-xs font-semibold opacity-75 mb-1.5">TJ এরিয়া / লোকেশন নোট</div>
+                <div class="space-y-1.5">${tjNotesHtml}</div>
+              </div>
+            </div>
+            <div class="muted-box p-3.5">
+              <div class="text-xs font-semibold opacity-75 mb-2">PLC স্প্লিটার স্টক ব্রেকডাউন</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-bold text-indigo-800 dark:text-indigo-200">${plcSpec.label} : ${totalPlcCount}টি</span>
+              </div>
+            </div>
+          `;
+        }
+
+        $('reportPreviewBox').textContent = buildReportText();
+      }
+
+      function renderStep1() {
+        const rec = getActiveRecord();
+        if (!rec) return;
+
+        if ($('headerActivePonBadge')) {
+          $('headerActivePonBadge').textContent = `সক্রিয় PON: ${rec.ponId}`;
+        }
+
+        if ($('oltTxPowerInput')) {
+          $('oltTxPowerInput').value = rec.txPower ?? 5.0;
+          $('oltTxPowerInput').disabled = currentRole !== 'admin';
+        }
+
+        const headOltTabs = $('headOltTabs');
+        if (headOltTabs) {
+          const oltList = Array.isArray(store.lists?.olts) && store.lists.olts.length
+            ? store.lists.olts
+            : [store.headOlt];
+
+          headOltTabs.innerHTML = oltList
+            .map((oltName) => {
+              const isActive = oltName === store.headOlt;
+              const vlans = getVlansForHeadOlt(oltName);
+              const vlanText = vlans.length ? vlans.join(', ') : 'VLAN নেই';
+              const activeCls = isActive
+                ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                : 'bg-white/70 dark:bg-slate-800/70 border-slate-300 dark:border-slate-700 hover:bg-sky-500/10';
+              return `
+                <button
+                  type="button"
+                  data-head-olt="${String(oltName).replace(/"/g, '&quot;')}"
+                  class="rounded-xl border px-3.5 py-2 text-left transition ${activeCls}"
+                >
+                  <div class="text-xs sm:text-sm font-bold">${oltName}</div>
+                  <div class="text-[11px] opacity-85">VLAN: ${vlanText}</div>
+                </button>
+              `;
+            })
+            .join('');
+        }
+
+        const headRecs = getRecordsForHeadOlt(store.headOlt);
+        if ($('headOltPonCountBadge')) {
+          $('headOltPonCountBadge').textContent = `${headRecs.length}টি PON যুক্ত`;
+        }
+
+        const ponSelect = $('ponSelect');
+        if (ponSelect) {
+          ponSelect.innerHTML = headRecs
+            .map(
+              (r) =>
+                `<option value="${r.ponId}" ${r.ponId === rec.ponId ? 'selected' : ''}>${r.ponId} (${r.vlan || 'VLAN নেই'})</option>`
+            )
+            .join('');
+        }
+
+        const vlanSelect = $('vlanSelect');
+        if (vlanSelect) {
+          const headVlans = getVlansForHeadOlt(store.headOlt);
+          if (!headVlans.includes(rec.vlan) && rec.vlan) {
+            headVlans.unshift(rec.vlan);
+          }
+          if (headVlans.length === 0) {
+            vlanSelect.innerHTML = `<option value="">VLAN নেই</option>`;
+          } else {
+            vlanSelect.innerHTML = headVlans
+              .map((v) => `<option value="${v}" ${v === rec.vlan ? 'selected' : ''}>${v}</option>`)
+              .join('');
+          }
+        }
+
+        const quickSwitcher = $('quickPonSwitcher');
+        if (quickSwitcher) {
+          const allPons = Object.values(store.ponRecords);
+          quickSwitcher.innerHTML = allPons
+            .map((r) => {
+              const active = r.ponId === rec.ponId;
+              const cls = active
+                ? 'bg-sky-600 text-white border-sky-600'
+                : 'btn-secondary';
+              return `
+                <button
+                  type="button"
+                  data-quick-pon="${r.ponId}"
+                  class="rounded-xl border px-3 py-1.5 text-xs font-bold transition ${cls}"
+                >
+                  ${r.ponId} <span class="opacity-80 font-normal">• ${r.oltInfo}</span>
+                </button>
+              `;
+            })
+            .join('');
+        }
+
+        if ($('selOltDisplay')) $('selOltDisplay').textContent = store.headOlt;
+        if ($('selPonDisplay')) $('selPonDisplay').textContent = rec.ponId;
+        if ($('selVlanDisplay')) $('selVlanDisplay').textContent = rec.vlan || 'VLAN নেই';
+        if ($('selAreaDisplay')) $('selAreaDisplay').textContent = rec.area || store.selections.area || 'জোড় ১ — প্রধান লাইন';
+
+        const isAdmin = currentRole === 'admin';
+        if ($('deleteHeadOltBtn')) {
+          $('deleteHeadOltBtn').classList.toggle('hidden', !isAdmin);
+        }
+        if ($('editSelectedVlanBtn')) {
+          $('editSelectedVlanBtn').classList.toggle('hidden', !isAdmin);
+        }
+        if ($('editSelectedAreaBtn')) {
+          $('editSelectedAreaBtn').classList.toggle('hidden', !isAdmin);
+        }
+
+        const vlanBox = $('editVlanEditorBox');
+        if (vlanBox) {
+          vlanBox.classList.toggle('hidden', !(isAdmin && isEditingSelectedVlan));
+          vlanBox.classList.toggle('flex', isAdmin && isEditingSelectedVlan);
+          if (isAdmin && isEditingSelectedVlan && $('editSelectedVlanInput')) {
+            $('editSelectedVlanInput').value = rec.vlan || '';
+          }
+        }
+
+        const areaBox = $('editAreaEditorBox');
+        if (areaBox) {
+          areaBox.classList.toggle('hidden', !(isAdmin && isEditingSelectedArea));
+          areaBox.classList.toggle('flex', isAdmin && isEditingSelectedArea);
+          if (isAdmin && isEditingSelectedArea && $('editSelectedAreaInput')) {
+            $('editSelectedAreaInput').value = rec.area || store.selections.area || '';
+          }
+        }
+      }
+
+      function renderAuthGate() {
+        const overlay = $('authGateOverlay');
+        const loginSection = $('loginPageSection');
+        const mainShell = $('mainAppShell');
+
+        if (mainShell) {
+          mainShell.classList.toggle('hidden', !isAuthenticated);
+        }
+        if (loginSection) {
+          loginSection.classList.toggle('hidden', isAuthenticated);
+        }
+        if (overlay) {
+          overlay.classList.toggle('hidden', isAuthenticated);
+          overlay.classList.toggle('flex', !isAuthenticated);
+        }
+      }
+
+      function renderAll() {
+        renderAuthGate();
+        if (!isAuthenticated) {
+          renderWriterAuthUI();
+          return;
+        }
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        renderWriterAuthUI();
+      }
+
+      function getNextAvailablePonId() {
+        let num = 1;
+        while (store.ponRecords[`PON-${String(num).padStart(2, '0')}`]) {
+          num += 1;
+        }
+        return `PON-${String(num).padStart(2, '0')}`;
+      }
+
+      function renderModalPonDrafts() {
+        const rowsEl = $('modalPonDraftRows');
+        const listEl = $('modalOltPonList');
+        const targetOlt = String($('newOltInput')?.value || '').trim() || store.headOlt;
+
+        if (rowsEl) {
+          if (!Array.isArray(modalPonDrafts) || modalPonDrafts.length === 0) {
+            rowsEl.innerHTML = `<div class="text-xs opacity-70">উপরে PON পোর্ট সংখ্যা লিখে "↻ রিলোড" চাপুন অথবা "+ আরও PON সারি যুক্ত করুন" বাটনে ক্লিক করুন।</div>`;
+          } else {
+            rowsEl.innerHTML = modalPonDrafts
+              .map(
+                (row, idx) => `
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-lg bg-white/80 dark:bg-slate-900/60 p-2 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="sm:col-span-5">
+                      <input
+                        type="text"
+                        data-draft-idx="${idx}"
+                        data-draft-field="ponId"
+                        value="${String(row.ponId || '').replace(/"/g, '&quot;')}"
+                        placeholder="PON ID"
+                        class="w-full px-2.5 py-1.5 text-xs font-bold"
+                      />
+                    </div>
+                    <div class="sm:col-span-5">
+                      <input
+                        type="text"
+                        data-draft-idx="${idx}"
+                        data-draft-field="vlan"
+                        value="${String(row.vlan || '').replace(/"/g, '&quot;')}"
+                        placeholder="VLAN (যেমন: VLAN-101)"
+                        class="w-full px-2.5 py-1.5 text-xs font-semibold"
+                      />
+                    </div>
+                    <div class="sm:col-span-2 flex justify-end">
+                      <button
+                        type="button"
+                        data-remove-draft="${idx}"
+                        class="btn-danger px-2.5 py-1 text-xs"
+                      >✕</button>
+                    </div>
+                  </div>
+                `
+              )
+              .join('');
+          }
+        }
+
+        if (listEl) {
+          const existing = getRecordsForHeadOlt(targetOlt);
+          if (existing.length === 0) {
+            listEl.innerHTML = `<span class="opacity-70">${targetOlt}-এ এখনো কোনো PON যুক্ত নেই।</span>`;
+          } else {
+            listEl.innerHTML = existing
+              .map(
+                (r) =>
+                  `<span class="rounded-lg bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 font-semibold">${r.ponId} (${r.vlan || 'VLAN নেই'})</span>`
+              )
+              .join('');
+          }
+        }
+      }
+
+      function buildModalPonDraftsFromCount() {
+        const rawCount = Number($('newPonCountInput')?.value);
+        const count = Number.isFinite(rawCount) && rawCount > 0 ? Math.min(64, Math.floor(rawCount)) : 1;
+        const customId = String($('newPonIdInput')?.value || '').trim();
+        const defaultVlan = String($('newVlanInput')?.value || '').trim();
+
+        const usedIds = new Set(Object.keys(store.ponRecords));
+        modalPonDrafts = [];
+
+        for (let i = 0; i < count; i += 1) {
+          let candidateId = '';
+          if (count === 1 && customId) {
+            candidateId = customId;
+          } else if (customId) {
+            candidateId = `${customId}-${i + 1}`;
+          } else {
+            let n = 1;
+            while (usedIds.has(`PON-${String(n).padStart(2, '0')}`)) {
+              n += 1;
+            }
+            candidateId = `PON-${String(n).padStart(2, '0')}`;
+            usedIds.add(candidateId);
+          }
+
+          const vlanVal = defaultVlan
+            ? count > 1
+              ? `${defaultVlan}`
+              : defaultVlan
+            : `VLAN-${100 + modalPonDrafts.length + 1}`;
+
+          modalPonDrafts.push({
+            ponId: candidateId,
+            vlan: vlanVal
+          });
+        }
+
+        renderModalPonDrafts();
+        showToast(`${modalPonDrafts.length}টি PON সারি তৈরি হয়েছে। VLAN বসিয়ে সংরক্ষণ করুন।`);
+      }
+
+      function openStep1AddModal() {
+        if (currentRole !== 'admin') {
+          showToast('Writer মোডে ধাপ ১ অ্যাড মেনু ব্যবহারের অনুমতি নেই।');
+          return;
+        }
+        const rec = getActiveRecord();
+        if ($('newOltInput')) $('newOltInput').value = store.headOlt || '';
+        if ($('newPonCountInput')) $('newPonCountInput').value = '1';
+        if ($('newPonIdInput')) $('newPonIdInput').value = '';
+        if ($('newVlanInput')) $('newVlanInput').value = rec?.vlan || 'VLAN-101';
+        if ($('modalHeadOltHint')) {
+          $('modalHeadOltHint').textContent = `বর্তমান হেড OLT: ${store.headOlt}`;
+        }
+
+        const nextId = getNextAvailablePonId();
+        modalPonDrafts = [
+          {
+            ponId: nextId,
+            vlan: rec?.vlan || 'VLAN-101'
+          }
+        ];
+        renderModalPonDrafts();
+
+        $('step1AddModal').classList.remove('hidden');
+        $('step1AddModal').classList.add('flex');
+      }
+
+      function closeStep1AddModal() {
+        $('step1AddModal').classList.add('hidden');
+        $('step1AddModal').classList.remove('flex');
+      }
+
+      function commitStep1AddFromModal() {
+        if (currentRole !== 'admin') {
+          showToast('Writer মোডে ধাপ ১ অ্যাড মেনু সংরক্ষণ করা যাবে না।');
+          closeStep1AddModal();
+          return;
+        }
+        if (isSavingAddModal) return;
+        isSavingAddModal = true;
+
+        try {
+          const rec = getActiveRecord();
+          const oltVal = String($('newOltInput')?.value || '').trim() || store.headOlt;
+          const fallbackVlan = String($('newVlanInput')?.value || '').trim() || rec?.vlan || 'VLAN-101';
+          const fallbackArea = rec?.area || store.selections.area || 'জোড় ১ — প্রধান লাইন';
+
+          if (!store.lists.olts.includes(oltVal)) {
+            store.lists.olts.push(oltVal);
+          }
+          store.headOlt = oltVal;
+
+          const draftsToSave =
+            Array.isArray(modalPonDrafts) && modalPonDrafts.length > 0
+              ? modalPonDrafts
+              : [{ ponId: String($('newPonIdInput')?.value || '').trim() || getNextAvailablePonId(), vlan: fallbackVlan }];
+
+          let lastSavedPonId = store.activePonId;
+          let savedCount = 0;
+
+          draftsToSave.forEach((row) => {
+            const ponId = String(row.ponId || '').trim() || getNextAvailablePonId();
+            const vlan = String(row.vlan || '').trim() || fallbackVlan;
+
+            if (!store.ponRecords[ponId]) {
+              store.ponRecords[ponId] = {
+                ponId,
+                oltInfo: oltVal,
+                vlan,
+                area: fallbackArea,
+                txPower: rec?.txPower ?? 5.0,
+                fiberLossPerKm: rec?.fiberLossPerKm ?? 0.35,
+                spliceLoss: rec?.spliceLoss ?? 0.1,
+                plcType: rec?.plcType || '1x8',
+                joints: makeDefaultJoints('standard')
+              };
+            } else {
+              store.ponRecords[ponId].oltInfo = oltVal;
+              store.ponRecords[ponId].vlan = vlan;
+            }
+            lastSavedPonId = ponId;
+            savedCount += 1;
+          });
+
+          store.activePonId = lastSavedPonId;
+          selectedJointIndex = null;
+          persistStore();
+          renderAll();
+          closeStep1AddModal();
+          showToast(`${savedCount}টি PON ও VLAN সংরক্ষণ করা হয়েছে (${oltVal})।`);
+        } finally {
+          isSavingAddModal = false;
+        }
+      }
+
+      function bindEvents() {
+        $('permOkBtn')?.addEventListener('click', () => closePermissionModal(true));
+        $('permCancelBtn')?.addEventListener('click', () => closePermissionModal(false));
+        $('permissionModal')?.addEventListener('click', (e) => {
+          if (e.target === $('permissionModal')) closePermissionModal(false);
+        });
+
+        $('roleSelect')?.addEventListener('change', (e) => {
+          const nextRole = e.target.value === 'viewer' ? 'viewer' : 'admin';
+          if (nextRole === 'viewer' && !activeWriterEmail) {
+            e.target.value = currentRole;
+            openWriterModal();
+            showToast('Writer মোডে যেতে Writer ID দিয়ে লগইন বা তৈরি করুন।');
+            return;
+          }
+          currentRole = nextRole;
+          if (currentRole === 'admin' && activeWriterEmail) {
+            setActiveWriter('');
+          }
+          showToast(currentRole === 'viewer' ? 'Writer মোড সক্রিয় (ডিলিট/এডিট সীমিত)' : 'Admin মোড সক্রিয়');
+          renderAll();
+        });
+
+        $('openWriterModalBtn')?.addEventListener('click', openWriterModal);
+        $('closeWriterModalBtn')?.addEventListener('click', closeWriterModal);
+        $('writerAuthModal')?.addEventListener('click', (e) => {
+          if (e.target === $('writerAuthModal')) closeWriterModal();
+        });
+
+        $('writerModalLoginBtn')?.addEventListener('click', () => {
+          const email = String($('writerEmailInput')?.value || '').trim().toLowerCase();
+          const password = String($('writerPasswordInput')?.value || '').trim();
+          if (!email || !password) {
+            showToast('Email এবং Password দিন।');
+            return;
+          }
+          if (email === ADMIN_OWNER_EMAIL) {
+            if (!ADMIN_OWNER_PASSWORDS.includes(password)) {
+              showToast('Admin পাসওয়ার্ড ভুল হয়েছে।');
+              return;
+            }
+            setActiveWriter(email);
+            isAuthenticated = true;
+            currentRole = 'admin';
+            if ($('roleSelect')) $('roleSelect').value = 'admin';
+            if ($('writerPasswordInput')) $('writerPasswordInput').value = '';
+            renderAll();
+            closeWriterModal();
+            showToast(`Admin হিসেবে লগইন হয়েছে (${email})।`);
+            return;
+          }
+          const matched = writerAccounts.find(
+            (w) => String(w.email || '').trim().toLowerCase() === email && String(w.password || '').trim() === password
+          );
+          if (!matched) {
+            showToast('ভুল Email বা Password।');
+            return;
+          }
+          setActiveWriter(matched.email);
+          isAuthenticated = true;
+          currentRole = 'viewer';
+          if ($('roleSelect')) $('roleSelect').value = 'viewer';
+          if ($('writerPasswordInput')) $('writerPasswordInput').value = '';
+          renderAll();
+          closeWriterModal();
+          showToast(`Writer হিসেবে লগইন হয়েছে (${matched.email})।`);
+        });
+
+        $('createWriterIdBtn')?.addEventListener('click', () => {
+          const email = String($('writerEmailInput')?.value || '').trim().toLowerCase();
+          const password = String($('writerPasswordInput')?.value || '').trim();
+          if (!email || !email.includes('@')) {
+            showToast('সঠিক Writer Email লিখুন।');
+            return;
+          }
+          if (password.length < 4) {
+            showToast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।');
+            return;
+          }
+          if (email === ADMIN_OWNER_EMAIL) {
+            showToast('এই Email Admin-এর জন্য নির্ধারিত।');
+            return;
+          }
+          const exists = writerAccounts.some((w) => String(w.email || '').trim().toLowerCase() === email);
+          if (exists) {
+            showToast('এই Email দিয়ে ইতিমধ্যে Writer ID আছে। লগইন করুন।');
+            return;
+          }
+          writerAccounts.push({ email, password });
+          saveWriters();
+          setActiveWriter(email);
+          isAuthenticated = true;
+          currentRole = 'viewer';
+          if ($('roleSelect')) $('roleSelect').value = 'viewer';
+          if ($('writerPasswordInput')) $('writerPasswordInput').value = '';
+          renderAll();
+          closeWriterModal();
+          showToast(`Writer ID তৈরি ও লগইন সম্পন্ন (${email})।`);
+        });
+
+        $('toggleGateEmailJsConfigBtn')?.addEventListener('click', () => {
+          syncEmailJsConfigUI();
+          $('gateEmailJsConfigPanel')?.classList.toggle('hidden');
+        });
+
+        $('togglePageEmailJsConfigBtn')?.addEventListener('click', () => {
+          syncEmailJsConfigUI();
+          $('pageEmailJsConfigPanel')?.classList.toggle('hidden');
+        });
+
+        $('saveEmailJsConfigBtn')?.addEventListener('click', () => {
+          saveEmailJsConfig({
+            publicKey: $('emailJsPublicKeyInput')?.value || '',
+            serviceId: $('emailJsServiceIdInput')?.value || '',
+            templateId: $('emailJsTemplateIdInput')?.value || ''
+          });
+          syncEmailJsConfigUI();
+          $('gateEmailJsConfigPanel')?.classList.add('hidden');
+          showToast('EmailJS সেটিংস সংরক্ষণ হয়েছে।');
+        });
+
+        $('pageSaveEmailJsConfigBtn')?.addEventListener('click', () => {
+          saveEmailJsConfig({
+            publicKey: $('pageEmailJsPublicKeyInput')?.value || '',
+            serviceId: $('pageEmailJsServiceIdInput')?.value || '',
+            templateId: $('pageEmailJsTemplateIdInput')?.value || ''
+          });
+          syncEmailJsConfigUI();
+          $('pageEmailJsConfigPanel')?.classList.add('hidden');
+          showToast('EmailJS সেটিংস সংরক্ষণ হয়েছে।');
+        });
+
+        $('gateForgotSendOtpBtn')?.addEventListener('click', async () => {
+          if (await sendRecoveryGmailOtp($('gateEmailInput')?.value || '')) {
+            $('gateForgotOtpInput')?.focus();
+          }
+        });
+
+        $('gateForgotVerifyOtpBtn')?.addEventListener('click', () => {
+          if (verifyRecoveryGmailOtp($('gateEmailInput')?.value || '', $('gateForgotOtpInput')?.value || '')) {
+            $('forgotNewPasswordInput')?.focus();
+          }
+        });
+
+        $('pageForgotSendOtpBtn')?.addEventListener('click', async () => {
+          const email = $('pageLoginEmailInput')?.value || '';
+          if ($('gateEmailInput')) $('gateEmailInput').value = email;
+          if (await sendRecoveryGmailOtp(email)) {
+            $('pageForgotOtpInput')?.focus();
+          }
+        });
+
+        $('pageForgotVerifyOtpBtn')?.addEventListener('click', () => {
+          const email = $('pageLoginEmailInput')?.value || '';
+          const code = $('pageForgotOtpInput')?.value || '';
+          if ($('gateEmailInput')) $('gateEmailInput').value = email;
+          if ($('gateForgotOtpInput')) $('gateForgotOtpInput').value = code;
+          if (verifyRecoveryGmailOtp(email, code)) {
+            if ($('pageForgotHintText') && $('forgotPasswordHintText')) {
+              $('pageForgotHintText').textContent = $('forgotPasswordHintText').textContent;
+            }
+            $('pageForgotNewPasswordInput')?.focus();
+          }
+        });
+
+        $('pageLoginSubmitBtn')?.addEventListener('click', () => {
+          if ($('gateEmailInput') && $('pageLoginEmailInput')) {
+            $('gateEmailInput').value = $('pageLoginEmailInput').value;
+          }
+          if ($('gatePasswordInput') && $('pageLoginPasswordInput')) {
+            $('gatePasswordInput').value = $('pageLoginPasswordInput').value;
+          }
+          $('gateLoginBtn')?.click();
+        });
+
+        $('pageCloseForgotBoxBtn')?.addEventListener('click', () => {
+          $('pageForgotPasswordBox')?.classList.add('hidden');
+        });
+
+        $('pageResetPasswordBtn')?.addEventListener('click', () => {
+          if ($('gateEmailInput') && $('pageLoginEmailInput')) {
+            $('gateEmailInput').value = $('pageLoginEmailInput').value;
+          }
+          if ($('forgotNewPasswordInput') && $('pageForgotNewPasswordInput')) {
+            $('forgotNewPasswordInput').value = $('pageForgotNewPasswordInput').value;
+          }
+          $('resetForgottenPasswordBtn')?.click();
+          if ($('pageForgotHintText') && $('forgotPasswordHintText')) {
+            $('pageForgotHintText').textContent = $('forgotPasswordHintText').textContent;
+          }
+          if ($('pageForgotNewPasswordInput')) {
+            $('pageForgotNewPasswordInput').value = '';
+          }
+        });
+
+        $('gateLoginBtn')?.addEventListener('click', () => {
+          const email = String($('gateEmailInput')?.value || '').trim().toLowerCase();
+          const password = String($('gatePasswordInput')?.value || '').trim();
+          if (!email || !password) {
+            showToast('Email এবং Password দিন।');
+            return;
+          }
+          if (email === ADMIN_OWNER_EMAIL) {
+            if (!ADMIN_OWNER_PASSWORDS.includes(password)) {
+              showToast('ভুল Password।');
+              return;
+            }
+            setActiveWriter(email);
+            isAuthenticated = true;
+            currentRole = 'admin';
+            if ($('roleSelect')) $('roleSelect').value = 'admin';
+            if ($('gatePasswordInput')) $('gatePasswordInput').value = '';
+            renderAll();
+            showToast(`Admin হিসেবে লগইন হয়েছে (${email})।`);
+            return;
+          }
+          const matched = writerAccounts.find(
+            (w) => String(w.email || '').trim().toLowerCase() === email && String(w.password || '').trim() === password
+          );
+          if (!matched) {
+            showToast('ভুল Email বা Password।');
+            return;
+          }
+          setActiveWriter(matched.email);
+          isAuthenticated = true;
+          currentRole = 'viewer';
+          if ($('roleSelect')) $('roleSelect').value = 'viewer';
+          if ($('writerPasswordInput')) $('writerPasswordInput').value = '';
+          renderAll();
+          closeWriterModal();
+          showToast(`Writer হিসেবে লগইন হয়েছে (${matched.email})।`);
+        });
+
+        $('gateForgotPasswordBtn')?.addEventListener('click', () => {
+          const box = $('gateForgotPasswordBox');
+          if (!box) return;
+          syncEmailJsConfigUI();
+          const willOpen = box.classList.contains('hidden');
+          box.classList.toggle('hidden', !willOpen);
+          if (willOpen) {
+            const email = String($('gateEmailInput')?.value || '').trim().toLowerCase();
+            if (email && email.includes('@')) {
+              void sendRecoveryGmailOtp(email);
+              $('gateForgotOtpInput')?.focus();
+            } else {
+              syncRecoveryHint('আপনার Gmail লিখে "Gmail OTP পাঠান" চাপুন।');
+            }
+          }
+        });
+
+        $('closeForgotPasswordBoxBtn')?.addEventListener('click', () => {
+          $('gateForgotPasswordBox')?.classList.add('hidden');
+        });
+
+        $('pageForgotPasswordBtn')?.addEventListener('click', () => {
+          const box = $('pageForgotPasswordBox');
+          if (!box) return;
+          syncEmailJsConfigUI();
+          const willOpen = box.classList.contains('hidden');
+          box.classList.toggle('hidden', !willOpen);
+          if (willOpen) {
+            const email = String($('pageLoginEmailInput')?.value || '').trim().toLowerCase();
+            if ($('gateEmailInput')) $('gateEmailInput').value = email;
+            if (email && email.includes('@')) {
+              void sendRecoveryGmailOtp(email);
+              $('pageForgotOtpInput')?.focus();
+            } else {
+              syncRecoveryHint('আপনার Gmail লিখে "Gmail OTP পাঠান" চাপুন।');
+            }
+          }
+        });
+
+        $('resetForgottenPasswordBtn')?.addEventListener('click', () => {
+          const email = String($('gateEmailInput')?.value || '').trim().toLowerCase();
+          const newPass = String($('forgotNewPasswordInput')?.value || '').trim();
+          if (!email || !email.includes('@')) {
+            showToast('প্রথমে সঠিক Email লিখুন।');
+            return;
+          }
+          if (verifiedRecoveryEmail !== email) {
+            showToast('আগে Gmail OTP পাঠিয়ে "OTP যাচাই" সম্পন্ন করুন।');
+            return;
+          }
+          if (email === ADMIN_OWNER_EMAIL) {
+            syncRecoveryHint(`Admin পিন: ${ADMIN_OWNER_PASSWORDS.join(' অথবা ')}`);
+            if (newPass) {
+              if (newPass.length < 4) {
+                showToast('নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।');
+                return;
+              }
+              ADMIN_OWNER_PASSWORDS.push(newPass);
+              if ($('gatePasswordInput')) $('gatePasswordInput').value = newPass;
+              if ($('pageLoginPasswordInput')) $('pageLoginPasswordInput').value = newPass;
+              if ($('forgotNewPasswordInput')) $('forgotNewPasswordInput').value = '';
+              if ($('pageForgotNewPasswordInput')) $('pageForgotNewPasswordInput').value = '';
+              showToast('নতুন Admin পাসওয়ার্ড যুক্ত হয়েছে।');
+              return;
+            }
+            showToast(`Admin পাসওয়ার্ড: ${ADMIN_OWNER_PASSWORDS.join(' অথবা ')}`);
+            return;
+          }
+          if (newPass.length < 4) {
+            showToast('নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।');
+            return;
+          }
+          const idx = writerAccounts.findIndex((w) => String(w.email || '').trim().toLowerCase() === email);
+          if (idx === -1) {
+            showToast('এই Email দিয়ে কোনো Writer ID পাওয়া যায়নি।');
+            return;
+          }
+          writerAccounts[idx].password = newPass;
+          saveWriters();
+          if ($('gatePasswordInput')) $('gatePasswordInput').value = newPass;
+          if ($('pageLoginPasswordInput')) $('pageLoginPasswordInput').value = newPass;
+          if ($('forgotNewPasswordInput')) $('forgotNewPasswordInput').value = '';
+          if ($('pageForgotNewPasswordInput')) $('pageForgotNewPasswordInput').value = '';
+          syncRecoveryHint(`নতুন পাসওয়ার্ড: ${newPass}`);
+          showToast('নতুন পাসওয়ার্ড সেট করা হয়েছে।');
+        });
+
+        $('savedWritersList')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quick-writer-email]');
+          if (!btn) return;
+          const email = btn.getAttribute('data-quick-writer-email') || '';
+          if ($('writerEmailInput')) $('writerEmailInput').value = email;
+          $('writerPasswordInput')?.focus();
+        });
+
+        $('installAndroidAppBtn')?.addEventListener('click', async () => {
+          try {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              if (choice && choice.outcome === 'accepted') {
+                showToast('অ্যাপ ইনস্টল শুরু হয়েছে।');
+              } else {
+                showToast('ইনস্টল বাতিল করা হয়েছে।');
+              }
+              return;
+            }
+            showToast('ব্রাউজার মেনু থেকে "Add to Home screen" / "Install app" নির্বাচন করুন।');
+          } catch (err) {
+            showToast('ইনস্টল প্রম্পট দেখানো যায়নি।');
+          }
+        });
+
+        $('gateInstallAndroidAppBtn')?.addEventListener('click', async () => {
+          $('installAndroidAppBtn')?.click();
+        });
+
+        $('pageInstallAndroidAppBtn')?.addEventListener('click', async () => {
+          $('installAndroidAppBtn')?.click();
+        });
+
+        $('headerLogoutBtn')?.addEventListener('click', () => {
+          performLogout();
+        });
+
+        $('logoutWriterIdBtn')?.addEventListener('click', () => {
+          performLogout();
+        });
+
+        $('openStep1AddModalBtn')?.addEventListener('click', () => {
+          openStep1AddModal();
+        });
+
+        $('closeAddModalBtn')?.addEventListener('click', () => {
+          closeStep1AddModal();
+        });
+
+        $('cancelAddModalBtn')?.addEventListener('click', () => {
+          closeStep1AddModal();
+        });
+
+        $('step1AddModal')?.addEventListener('click', (e) => {
+          if (e.target === $('step1AddModal')) {
+            closeStep1AddModal();
+          }
+        });
+
+        $('reloadModalPonListBtn')?.addEventListener('click', () => {
+          buildModalPonDraftsFromCount();
+        });
+
+        $('newOltInput')?.addEventListener('input', renderModalPonDrafts);
+
+        $('addPonVlanDirectBtn')?.addEventListener('click', () => {
+          const used = new Set([
+            ...Object.keys(store.ponRecords),
+            ...modalPonDrafts.map((d) => String(d.ponId || '').trim())
+          ]);
+          let n = 1;
+          while (used.has(`PON-${String(n).padStart(2, '0')}`)) {
+            n += 1;
+          }
+          const defaultVlan = String($('newVlanInput')?.value || '').trim() || `VLAN-${100 + modalPonDrafts.length + 1}`;
+          modalPonDrafts.push({
+            ponId: `PON-${String(n).padStart(2, '0')}`,
+            vlan: defaultVlan
+          });
+          renderModalPonDrafts();
+        });
+
+        $('modalPonDraftRows')?.addEventListener('input', (e) => {
+          const inp = e.target.closest('[data-draft-idx]');
+          if (!inp) return;
+          const idx = Number(inp.getAttribute('data-draft-idx'));
+          const field = inp.getAttribute('data-draft-field');
+          if (!modalPonDrafts[idx] || !field) return;
+          modalPonDrafts[idx][field] = inp.value;
+        });
+
+        $('modalPonDraftRows')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-draft]');
+          if (!btn) return;
+          const idx = Number(btn.getAttribute('data-remove-draft'));
+          if (idx >= 0 && idx < modalPonDrafts.length) {
+            modalPonDrafts.splice(idx, 1);
+            renderModalPonDrafts();
+          }
+        });
+
+        $('saveAddModalBtn')?.addEventListener('click', () => {
+          commitStep1AddFromModal();
+        });
+
+        $('deleteHeadOltBtn')?.addEventListener('click', async () => {
+          if (currentRole !== 'admin') {
+            showToast('শুধুমাত্র Admin OLT মুছতে পারেন।');
+            return;
+          }
+          if (!Array.isArray(store.lists?.olts) || store.lists.olts.length <= 1) {
+            showToast('অন্তত একটি হেড OLT থাকতে হবে।');
+            return;
+          }
+          const targetOlt = store.headOlt;
+          const ok = await askPermission(
+            'OLT মুছুন',
+            `"${targetOlt}" এবং এর অধীনস্থ সব PON রেকর্ড মুছে ফেলতে চান?`
+          );
+          if (!ok) return;
+
+          store.lists.olts = store.lists.olts.filter((o) => o !== targetOlt);
+          Object.keys(store.ponRecords).forEach((pid) => {
+            if (store.ponRecords[pid]?.oltInfo === targetOlt) {
+              delete store.ponRecords[pid];
+            }
+          });
+
+          const nextOlt = store.lists.olts[0];
+          store.headOlt = nextOlt;
+          const nextRecs = getRecordsForHeadOlt(nextOlt);
+          if (nextRecs.length > 0) {
+            store.activePonId = nextRecs[0].ponId;
+          } else {
+            const newPonId = getNextAvailablePonId();
+            store.ponRecords[newPonId] = {
+              ponId: newPonId,
+              oltInfo: nextOlt,
+              vlan: 'VLAN-101',
+              area: store.selections.area || 'জোড় ১ — প্রধান লাইন',
+              txPower: 5.0,
+              fiberLossPerKm: 0.35,
+              spliceLoss: 0.1,
+              plcType: '1x8',
+              joints: makeDefaultJoints('standard')
+            };
+            store.activePonId = newPonId;
+          }
+
+          selectedJointIndex = null;
+          persistStore();
+          renderAll();
+          showToast(`"${targetOlt}" মুছে ফেলা হয়েছে।`);
+        });
+
+        $('headOltTabs')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-head-olt]');
+          if (!btn) return;
+          const nextOlt = btn.getAttribute('data-head-olt');
+          if (!nextOlt || nextOlt === store.headOlt) return;
+          store.headOlt = nextOlt;
+          const recs = getRecordsForHeadOlt(nextOlt);
+          if (recs.length > 0) {
+            store.activePonId = recs[0].ponId;
+          }
+          selectedJointIndex = null;
+          isEditingSelectedVlan = false;
+          isEditingSelectedArea = false;
+          persistStore();
+          renderAll();
+          showToast(`হেড OLT: ${nextOlt}`);
+        });
+
+        $('ponSelect')?.addEventListener('change', (e) => {
+          const nextPonId = e.target.value;
+          if (!store.ponRecords[nextPonId]) return;
+          store.activePonId = nextPonId;
+          selectedJointIndex = null;
+          isEditingSelectedVlan = false;
+          isEditingSelectedArea = false;
+          persistStore();
+          renderAll();
+        });
+
+        $('vlanSelect')?.addEventListener('change', (e) => {
+          const nextVlan = String(e.target.value || '').trim();
+          const rec = getActiveRecord();
+          if (!rec || !nextVlan) return;
+          const matchingRec = getRecordsForHeadOlt(store.headOlt).find((r) => r.vlan === nextVlan);
+          if (matchingRec) {
+            store.activePonId = matchingRec.ponId;
+          } else {
+            rec.vlan = nextVlan;
+          }
+          selectedJointIndex = null;
+          persistStore();
+          renderAll();
+        });
+
+        $('quickPonSwitcher')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quick-pon]');
+          if (!btn) return;
+          const ponId = btn.getAttribute('data-quick-pon');
+          const targetRec = store.ponRecords[ponId];
+          if (!targetRec) return;
+          store.headOlt = targetRec.oltInfo || store.headOlt;
+          store.activePonId = targetRec.ponId;
+          selectedJointIndex = null;
+          isEditingSelectedVlan = false;
+          isEditingSelectedArea = false;
+          persistStore();
+          renderAll();
+        });
+
+        $('oltTxPowerInput')?.addEventListener('input', (e) => {
+          if (currentRole !== 'admin') {
+            showToast('Writer মোডে OLT Tx Power এডিট করার অনুমতি নেই।');
+            renderStep1();
+            return;
+          }
+          const rec = getActiveRecord();
+          if (!rec) return;
+          const val = Number(e.target.value);
+          rec.txPower = Number.isFinite(val) ? val : 0;
+          persistStore();
+          renderStep2();
+          renderStep3();
+        });
+
+        $('editSelectedVlanBtn')?.addEventListener('click', () => {
+          if (currentRole !== 'admin') return;
+          isEditingSelectedVlan = !isEditingSelectedVlan;
+          renderStep1();
+        });
+
+        $('cancelSelectedVlanBtn')?.addEventListener('click', () => {
+          isEditingSelectedVlan = false;
+          renderStep1();
+        });
+
+        $('saveSelectedVlanBtn')?.addEventListener('click', () => {
+          if (currentRole !== 'admin') return;
+          const rec = getActiveRecord();
+          const val = String($('editSelectedVlanInput')?.value || '').trim();
+          if (!rec || !val) {
+            showToast('সঠিক VLAN লিখুন।');
+            return;
+          }
+          rec.vlan = val;
+          isEditingSelectedVlan = false;
+          persistStore();
+          renderAll();
+          showToast('VLAN আপডেট হয়েছে।');
+        });
+
+        $('editSelectedAreaBtn')?.addEventListener('click', () => {
+          if (currentRole !== 'admin') return;
+          isEditingSelectedArea = !isEditingSelectedArea;
+          renderStep1();
+        });
+
+        $('cancelSelectedAreaBtn')?.addEventListener('click', () => {
+          isEditingSelectedArea = false;
+          renderStep1();
+        });
+
+        $('saveSelectedAreaBtn')?.addEventListener('click', () => {
+          if (currentRole !== 'admin') return;
+          const rec = getActiveRecord();
+          const val = String($('editSelectedAreaInput')?.value || '').trim();
+          if (!rec || !val) {
+            showToast('সঠিক এরিয়া লিখুন।');
+            return;
+          }
+          rec.area = val;
+          store.selections.area = val;
+          if (!store.lists.areas.includes(val)) {
+            store.lists.areas.push(val);
+          }
+          isEditingSelectedArea = false;
+          persistStore();
+          renderAll();
+          showToast('PON এরিয়া আপডেট হয়েছে।');
+        });
+
+        $('addJointBtn')?.addEventListener('click', () => {
+          const rec = getActiveRecord();
+          if (!rec) return;
+          if (!Array.isArray(rec.joints)) rec.joints = [];
+          const nextNum = rec.joints.length + 1;
+          const prevMeters = rec.joints.length > 0 ? Number(rec.joints[rec.joints.length - 1].meters) || 0 : 0;
+          const isViewer = currentRole !== 'admin';
+          rec.joints.push({
+            name: `জয়েন্ট ${nextNum}`,
+            meters: prevMeters + 800,
+            ratio: '20:80',
+            plcType: rec.plcType || '1x8',
+            isTj: false,
+            tjCompleted: false,
+            tjLocked: false,
+            tjArea: '',
+            isNewByViewer: isViewer
+          });
+          selectedJointIndex = rec.joints.length - 1;
+          persistStore();
+          renderAll();
+          showToast(`নতুন ${rec.joints[selectedJointIndex].name} যুক্ত হয়েছে।`);
+        });
+
+        $('jointSelect')?.addEventListener('change', (e) => {
+          const idx = Number(e.target.value);
+          const rec = getActiveRecord();
+          if (!rec || !Array.isArray(rec.joints) || !rec.joints[idx]) return;
+          selectedJointIndex = idx;
+          renderStep2();
+        });
+
+        $('focusLatestJointBtn')?.addEventListener('click', () => {
+          const rec = getActiveRecord();
+          if (!rec || !Array.isArray(rec.joints) || rec.joints.length === 0) return;
+          selectedJointIndex = rec.joints.length - 1;
+          renderStep2();
+        });
+
+        $('jointsContainer')?.addEventListener('change', (e) => {
+          const target = e.target.closest('[data-joint-action]');
+          if (!target) return;
+          const action = target.getAttribute('data-joint-action');
+          const idx = Number(target.getAttribute('data-index'));
+          const rec = getActiveRecord();
+          if (!rec || !Array.isArray(rec.joints) || !rec.joints[idx]) return;
+          const canEditJoint = currentRole === 'admin' || Boolean(rec.joints[idx].isNewByViewer === true);
+          if (!canEditJoint) {
+            showToast('Writer মোডে পুরনো জয়েন্ট এডিট করার অনুমতি নেই।');
+            renderStep2();
+            return;
+          }
+
+          const joint = rec.joints[idx];
+          if (action === 'tjComplete') {
+            joint.tjCompleted = Boolean(target.checked);
+          } else if (action === 'tj') {
+            joint.isTj = Boolean(target.checked);
+            if (joint.isTj) joint.tjCompleted = true;
+          } else if (action === 'ratio') {
+            joint.ratio = target.value;
+          } else if (action === 'plcType') {
+            joint.plcType = target.value;
+          }
+
+          persistStore();
+          renderStep2();
+          renderStep3();
+        });
+
+        $('jointsContainer')?.addEventListener('input', (e) => {
+          const target = e.target.closest('[data-joint-action]');
+          if (!target) return;
+          const action = target.getAttribute('data-joint-action');
+          const idx = Number(target.getAttribute('data-index'));
+          const rec = getActiveRecord();
+          if (!rec || !Array.isArray(rec.joints) || !rec.joints[idx]) return;
+          const canEditJoint = currentRole === 'admin' || Boolean(rec.joints[idx].isNewByViewer === true);
+          if (!canEditJoint) {
+            showToast('Writer মোডে পুরনো জয়েন্ট এডিট করার অনুমতি নেই।');
+            renderStep2();
+            return;
+          }
+
+          const joint = rec.joints[idx];
+          if (action === 'tjArea') {
+            joint.tjArea = target.value;
+            persistStore();
+            renderStep3();
+          } else if (action === 'meters') {
+            const val = Number(target.value);
+            joint.meters = Number.isFinite(val) && val >= 0 ? val : 0;
+            persistStore();
+            renderStep2();
+            renderStep3();
+          } else if (action === 'receivedDbm') {
+            const raw = String(target.value || '').trim();
+            if (raw === '') {
+              delete joint.manualReceivedDbm;
+            } else {
+              const num = Number(raw);
+              if (Number.isFinite(num)) {
+                joint.manualReceivedDbm = num;
+              }
+            }
+            persistStore();
+            renderStep2();
+            renderStep3();
+          }
+        });
+
+        $('jointsContainer')?.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-joint-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-joint-action');
+          const idx = Number(btn.getAttribute('data-index'));
+          const rec = getActiveRecord();
+          if (!rec || !Array.isArray(rec.joints) || !rec.joints[idx]) return;
+          const canEditJoint = currentRole === 'admin' || Boolean(rec.joints[idx].isNewByViewer === true);
+          if (!canEditJoint) {
+            showToast('Writer মোডে পুরনো জয়েন্ট এডিট বা ডিলিট করার অনুমতি নেই।');
+            return;
+          }
+
+          if (action === 'saveTj') {
+            rec.joints[idx].tjLocked = true;
+            rec.joints[idx].tjCompleted = true;
+            persistStore();
+            renderStep2();
+            renderStep3();
+            showToast(`${rec.joints[idx].name} TJ সেভ করা হয়েছে।`);
+          } else if (action === 'clearReceived') {
+            delete rec.joints[idx].manualReceivedDbm;
+            persistStore();
+            renderStep2();
+            renderStep3();
+            showToast('Auto Received dBm চালু করা হয়েছে।');
+          } else if (action === 'delete') {
+            const ok = await askPermission(
+              'জয়েন্ট ডিলিট',
+              `"${rec.joints[idx].name}" মুছে ফেলতে চান?`
+            );
+            if (!ok) return;
+            rec.joints.splice(idx, 1);
+            rec.joints.forEach((j, i) => {
+              j.name = `জয়েন্ট ${i + 1}`;
+            });
+            selectedJointIndex = rec.joints.length > 0 ? Math.min(idx, rec.joints.length - 1) : null;
+            persistStore();
+            renderAll();
+            showToast('জয়েন্ট ডিলিট করা হয়েছে।');
+          }
+        });
+
+        $('fiberLossPerKmInput')?.addEventListener('input', (e) => {
+          if (currentRole !== 'admin') {
+            showToast('Writer মোডে ধাপ ২ এডিট করার অনুমতি নেই।');
+            const rec = getActiveRecord();
+            if (rec) e.target.value = rec.fiberLossPerKm ?? 0.35;
+            return;
+          }
+          const rec = getActiveRecord();
+          if (!rec) return;
+          const val = Number(e.target.value);
+          rec.fiberLossPerKm = Number.isFinite(val) && val >= 0 ? val : 0;
+          persistStore();
+          renderStep2();
+          renderStep3();
+        });
+
+        $('spliceLossInput')?.addEventListener('input', (e) => {
+          if (currentRole !== 'admin') {
+            showToast('Writer মোডে ধাপ ২ এডিট করার অনুমতি নেই।');
+            const rec = getActiveRecord();
+            if (rec) e.target.value = rec.spliceLoss ?? 0.1;
+            return;
+          }
+          const rec = getActiveRecord();
+          if (!rec) return;
+          const val = Number(e.target.value);
+          rec.spliceLoss = Number.isFinite(val) && val >= 0 ? val : 0;
+          persistStore();
+          renderStep2();
+          renderStep3();
+        });
+
+        $('copyReportBtn')?.addEventListener('click', () => {
+          copyToClipboardSafe(buildReportText(), 'রিপোর্ট কপি করা হয়েছে।');
+        });
+
+        $('copyStockBookBtn')?.addEventListener('click', () => {
+          copyToClipboardSafe(buildReportText(), 'স্টক বুক রিপোর্ট কপি করা হয়েছে।');
+        });
+
+        $('openJsonModalBtn')?.addEventListener('click', () => {
+          if ($('jsonBackupTextarea')) {
+            $('jsonBackupTextarea').value = JSON.stringify(store, null, 2);
+          }
+          $('jsonBackupModal').classList.remove('hidden');
+          $('jsonBackupModal').classList.add('flex');
+        });
+
+        $('closeJsonModalBtn')?.addEventListener('click', () => {
+          $('jsonBackupModal').classList.add('hidden');
+          $('jsonBackupModal').classList.remove('flex');
+        });
+
+        $('jsonBackupModal')?.addEventListener('click', (e) => {
+          if (e.target === $('jsonBackupModal')) {
+            $('jsonBackupModal').classList.add('hidden');
+            $('jsonBackupModal').classList.remove('flex');
+          }
+        });
+
+        $('copyJsonBtn')?.addEventListener('click', () => {
+          const text = $('jsonBackupTextarea')?.value || JSON.stringify(store, null, 2);
+          copyToClipboardSafe(text, 'JSON ব্যাকআপ কপি করা হয়েছে।');
+        });
+
+        $('restoreJsonBtn')?.addEventListener('click', async () => {
+          if (currentRole !== 'admin') {
+            showToast('শুধুমাত্র Admin JSON রিস্টোর করতে পারেন।');
+            return;
+          }
+          const raw = String($('jsonBackupTextarea')?.value || '').trim();
+          if (!raw) {
+            showToast('JSON ডেটা খালি।');
+            return;
+          }
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object' || !parsed.ponRecords) {
+              showToast('অবৈধ JSON কাঠামো।');
+              return;
+            }
+            const ok = await askPermission('JSON রিস্টোর', 'বর্তমান ডেটা প্রতিস্থাপন করে JSON থেকে রিস্টোর করতে চান?');
+            if (!ok) return;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            store = loadStore();
+            selectedJointIndex = null;
+            renderAll();
+            $('jsonBackupModal').classList.add('hidden');
+            $('jsonBackupModal').classList.remove('flex');
+            showToast('JSON সফলভাবে রিস্টোর করা হয়েছে।');
+          } catch (err) {
+            showToast('JSON পার্স করা যায়নি।');
+          }
+        });
+
+        $('resetDemoBtn')?.addEventListener('click', async () => {
+          if (currentRole !== 'admin') {
+            showToast('শুধুমাত্র Admin ডিফল্ট রিসেট করতে পারেন।');
+            return;
+          }
+          const ok = await askPermission('ডিফল্ট রিসেট', 'সব ডেটা ডিফল্ট অবস্থায় রিসেট করতে চান?');
+          if (!ok) return;
+          store = createDefaultStore();
+          selectedJointIndex = null;
+          persistStore();
+          renderAll();
+          showToast('ডিফল্ট ডেটা রিসেট করা হয়েছে।');
+        });
+      }
+
+      function init() {
+        setupAndroidPwa();
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if ($('installAndroidAppBtn')) {
+            $('installAndroidAppBtn').textContent = '📲 অ্যাপ ইনস্টল করুন';
+          }
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          showToast('PON Planner Android অ্যাপ হিসেবে ইনস্টল হয়েছে!');
+        });
+
+        store = loadStore();
+        writerAccounts = loadWriters();
+        isAuthenticated = false;
+        currentRole = 'viewer';
+        if ($('roleSelect')) $('roleSelect').value = 'viewer';
+        bindEvents();
+        renderAll();
+      }
+
+      window.reloadPonPlanner = reloadApp;
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
